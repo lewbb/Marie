@@ -125,6 +125,30 @@ aside h2{font:700 30px var(--serif);margin:0}
 .rv{border-top:1px solid var(--line);padding:10px 0;font-size:13px}.rv b{display:block}.rv .st{color:var(--brand-d)}.rv .rs{background:var(--soft);padding:8px;border-radius:8px;margin-top:6px}
 .cb{display:flex;gap:10px;overflow-x:auto}.cb a{flex:none;width:110px;font-size:12px;cursor:pointer}.cb img{width:110px;height:110px;object-fit:contain;background:var(--soft);border-radius:8px}
 @media(max-width:700px){#ppc{grid-template-columns:1fr}}
+
+/* --- correção de deformação no celular --- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}
+body{overflow-x:clip}
+
+/* colunas nunca maiores que a tela */
+.gr,.blk .gr{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.blk .gr{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){
+  .gr,.blk .gr{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.pc{min-width:0}
+.pc h3{overflow-wrap:anywhere}
+.var{min-width:0;max-width:100%}
+
+/* foto presa ao quadrado, sem esticar o card */
+.ph{overflow:hidden;min-width:0}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+
+/* gaveta fora da tela não gera rolagem lateral */
+aside:not(.on){visibility:hidden}
+aside{transition:transform .25s,visibility .25s}
+#menu:not(.on){visibility:hidden}
+
 </style>
 </head>
 <body>
