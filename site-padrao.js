@@ -17,7 +17,7 @@ const ICO=n=>ICO_P[n]?`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor
 const SITE_DEF={
  avisos:["Envio em até 24h úteis","Pix e cartão","Retire na loja em Carambeí"],
  slides:[{img:"",titulo:"Maquiagem de *qualidade*.\nPreço que cabe no *bolso*.",texto:"Escolha seus favoritos e finalize pelo WhatsApp. Enviamos para todo o Brasil.",botao:"Ver produtos",link:"#loja"},{img:"",titulo:"Novidades da *semana*",texto:"Lançamentos fresquinhos na Marie Makeup.",botao:"Ver lançamentos",link:"#novidades"},{img:"",titulo:"Aproveite a *Liquida Marie*",texto:"Preços especiais por tempo limitado.",botao:"Ver promoções",link:"#promocoes"}],
- perks:[{t:"Envio rápido",s:"em até 24h úteis"},{t:"Pix e cartão",s:"combine pelo WhatsApp"},{t:"Retire na loja",s:"Rua do Bronze, Carambeí"},{t:"Troca sem custo",s:"se houver erro no envio"}],
+ perks:[{t:"Envio rápido",s:"em até 24h úteis"},{t:"Pix e cartão",s:"pague com segurança"},{t:"Retire na loja",s:"Rua do Bronze, Carambeí"},{t:"Troca sem custo",s:"se houver erro no envio"}],
  sobre:"A Marie Makeup nasceu há 8 meses em Carambeí, com **produtos de qualidade e preço acessível**. Atendimento próximo, comunicação clara e transparência em cada pedido.",
  tilesTitulo:"Compre por categoria",tiles:["","","","","",""],
  colecoes:[{img:"",etiqueta:"Novidade",titulo:"Lip oils e glosses",botao:"Ver agora",link:"Gloss"},{img:"",etiqueta:"Por tempo limitado",titulo:"Liquida Marie",botao:"Aproveitar",link:"Liquida Marie"}],

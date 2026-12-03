@@ -149,6 +149,21 @@ aside:not(.on){visibility:hidden}
 aside{transition:transform .25s,visibility .25s}
 #menu:not(.on){visibility:hidden}
 
+.tc{display:inline-block;border:1px solid var(--brand-d);background:var(--bg);color:var(--brand-d);border-radius:999px;padding:6px 12px;margin:0 6px 6px 0;font:600 13px var(--sans);cursor:pointer}#tcods p{margin:10px 0 6px;font-size:13px;color:var(--muted)}
+
+.dot{width:28px;height:28px}
+.hbtns{display:flex;gap:10px;flex-wrap:wrap}
+.btn.alt{background:var(--bg);color:var(--brand-d);box-shadow:inset 0 0 0 2px var(--brand-d)}
+#scan{border:0;border-radius:16px;padding:0;max-width:460px;width:94%;max-height:92vh;overflow:auto;color:var(--ink)}#scan::backdrop{background:rgba(61,31,49,.5)}
+#scw{position:relative;padding:20px}#scw h3{font:700 28px var(--serif);margin:0 0 6px}
+#scc{width:100%;height:auto;border-radius:12px;display:block;touch-action:manipulation;background:var(--soft)}
+.scf{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.scs{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.scr{display:flex;gap:12px;align-items:center;margin:14px 0 4px}.scr i{flex:none;width:56px;height:56px;border-radius:50%;box-shadow:0 0 0 2px var(--line)}
+.scm{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.scm i{width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 1px var(--line)}.scm small{color:var(--muted)}
+.scm .add{margin:0;padding:8px 12px}
+#scw h4{font:700 20px var(--serif);margin:16px 0 0}
 </style>
 </head>
 <body>
@@ -166,19 +181,19 @@ aside{transition:transform .25s,visibility .25s}
   <section class="hero"><div class="wrap">
     <div><h1 id="hh">Maquiagem de qualidade, com preço que cabe no seu bolso.</h1>
     <p id="hp">Escolha seus favoritos, monte o pedido e finalize pelo WhatsApp. Enviamos para todo o Brasil e você também pode retirar na loja em Carambeí.</p>
-    <a class="btn" id="hb" href="#loja">Ver produtos</a></div>
+    <div class="hbtns"><a class="btn" id="hb" href="#loja">Ver produtos</a><button class="btn alt" id="scbtn" type="button">Descobrir meu tom</button></div></div>
     <div class="hl" id="hl"></div>
   </div></section>
   <div class="wrap trust" id="trust">
     <div><b>Envio em até 24h úteis</b>após a confirmação do pagamento</div>
-    <div><b>Pix e cartão</b>pagamento combinado no WhatsApp</div>
+    <div><b>Pix e cartão</b>pague com segurança</div>
     <div><b>Retire na loja</b>Rua do Bronze, Carambeí</div>
     <div><b>Troca sem custo</b>se houver erro no envio</div>
   </div>
 </div>
 <main id="loja"><div class="wrap"><div id="grid"></div></div></main>
 <div class="wrap info"><div class="pan" id="sobre"><h4>Sobre a Marie</h4><p id="sp">A Marie Makeup nasceu há 8 meses em Carambeí com uma ideia simples: produtos de qualidade com preço acessível. Aqui o atendimento é próximo, a comunicação é clara e você sabe o que está comprando. Dúvida sobre tom ou tipo de pele? Chame no WhatsApp.</p></div>
-    <div class="pan" id="entrega"><h4>Entrega e pagamento</h4><p>Enviamos para todo o Brasil pelos Correios, entregamos por motoboy na região e você também pode retirar na loja. Pagamos com Pix e cartão; dinheiro só na retirada ou no atendimento presencial. O frete é combinado no WhatsApp antes do pagamento.</p></div>
+    <div class="pan" id="entrega"><h4>Entrega e pagamento</h4><p>Enviamos para todo o Brasil pelos Correios, entregamos por motoboy na região e você também pode retirar na loja. Pagamos com Pix e cartão; dinheiro só na retirada ou no atendimento presencial. O frete é calculado no carrinho; quando não der para calcular, combinamos pelo WhatsApp antes do pagamento.</p></div>
     <div class="pan" id="politicas"><h4>Políticas da loja</h4>
       <details><summary>Separação e envio dos pedidos</summary><ul><li>Pedidos separados em até 24 horas úteis após a confirmação do pagamento.</li><li>O prazo de entrega depende dos Correios ou da transportadora e varia conforme o endereço.</li><li>O código de rastreamento é enviado assim que o pedido sai, quando fornecido pela transportadora.</li></ul></details>
       <details><summary>Troca por tonalidade ou produto incorreto</summary><p>Se veio uma tonalidade ou opção diferente da escolhida, fale com a gente com o número do pedido e fotos do produto. A Marie resolve sem custo para você quando houver erro no envio. Diferenças entre a cor na tela e o produto físico, por iluminação ou configuração do aparelho, não significam necessariamente envio incorreto.</p></details>
@@ -209,13 +224,14 @@ aside{transition:transform .25s,visibility .25s}
   </div>
   </div><div class="total" id="tot"><span>Total dos produtos</span><span id="total">R$ 0,00</span></div>
   <button class="btn" id="send">Enviar pedido pelo WhatsApp</button>
-  <p class="note" id="fr"></p><p class="note" id="note">O frete é combinado com você no WhatsApp antes do pagamento.</p>
+  <p class="note" id="fr"></p><p class="note" id="note">Informe como quer receber para ver o frete.</p>
   <p class="note" id="err" style="color:#b3261e"></p><div id="done" hidden></div>
 </aside>
 
+<dialog id="scan" aria-label="Descobrir meu tom de pele"><div id="scw"><button class="ppx" id="scx" aria-label="Fechar">×</button><div id="scb"></div></div></dialog>
 <dialog id="pp" aria-label="Produto"><div id="ppc"></div></dialog>
 <a class="wf" id="wf" href="https://wa.me/5542999793373" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.6-5.4A8.5 8.5 0 1 1 21 12z"/></svg></a>
-<dialog id="trk"><button style="float:right;border:0;background:none;font-size:26px;cursor:pointer" onclick="document.getElementById('trk').close()" aria-label="Fechar">×</button><h3>Acompanhar pedido</h3><label>Código do pedido<input id="tcod" placeholder="Ex.: MM1A2B3C" autocapitalize="characters"></label><label>Telefone usado no pedido<input id="ttel" type="tel" inputmode="tel"></label><button class="btn" id="tgo" type="button">Consultar</button><div id="tres" style="margin-top:14px"></div></dialog>
+<dialog id="trk"><button style="float:right;border:0;background:none;font-size:26px;cursor:pointer" onclick="document.getElementById('trk').close()" aria-label="Fechar">×</button><h3>Acompanhar pedido</h3><div id="tcods"></div><label>Código do pedido<input id="tcod" placeholder="Ex.: MM1A2B3C" autocapitalize="characters"></label><label>Telefone usado no pedido<input id="ttel" type="tel" inputmode="tel"></label><button class="btn" id="tgo" type="button">Consultar</button><p class="note" id="thelp"></p><div id="tres" style="margin-top:14px"></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script src="site-padrao.js"></script>
 <script>
@@ -337,8 +353,12 @@ CATS.forEach(function(c){c[1].split("\n").forEach(function(l){var f=l.split("|")
  PRODUTOS.push({id:++_i,cat:c[0],nome:f[0],preco:+f[1],old:+f[3]||0,vars:vars,img:""})})});
 function byId(i){return PRODUTOS.filter(function(x){return x.id==i})[0]}
 function nm(k){var q=k.split(":"),p=byId(q[0]),v=p.vars[q[1]||0];return p.nome+(v&&v.n?" - "+v.n:"")}
-function sel(p,pre){pre=pre||"";var id=pre+"v"+p.id,sw=p.vars.length>1&&new Set(p.vars.map(function(v){return v.hex})).size>1&&p.vars.every(function(v,i){return v.hex&&p.vars.findIndex(function(w){return w.cor===v.cor})===i});
- if(sw)return '<div class="sw">'+p.vars.map(function(v,i){return '<button type="button" class="dot'+(i?'':' on')+'" style="background:'+v.hex+'" data-sw="'+id+':'+i+'" data-cor="'+escx(v.cor)+'" title="'+escx(v.n)+(v.s<3?' (últimas)':'')+'" aria-label="'+escx(v.n)+'"></button>'}).join("")+'</div><input type="hidden" id="'+id+'" value="0"><div class="sn" id="n'+id+'">'+escx(p.vars[0].n)+'</div>';
+var COR_N=[[/preto|black/,"#1a1a1a"],[/marrom/,"#6b4226"],[/cacau/,"#5a3825"],[/canela/,"#a5622f"],[/noz moscada/,"#8a5a3c"],[/coffee|cafe/,"#4a2e1f"],[/morango|strawberry|cereja|vermelh/,"#d6304a"],[/melancia|pitaya/,"#f0507a"],[/pessego|peach/,"#f6a58a"],[/uva|grape/,"#7a3b8c"],[/laranja/,"#f28c28"],[/limao/,"#d6df3a"],[/abacaxi|amarelo/,"#f4d03f"],[/maca verde|verde/,"#7cc242"],[/blueberry|azul/,"#4a5fb5"],[/abacate/,"#9bb35a"],[/coco|coconut/,"#f3ede2"],[/ouro rosa|rose gold/,"#e2a98f"],[/perola|cristal|diamond|snow/,"#f5ece8"],[/dourado|gold/,"#d4a63a"],[/nude/,"#d8a68c"],[/rose|rosa|pink|candy|princess|florzinha|lindinha|docinho|fairy/,"#e8799c"]];
+function guessHex(n){var t=String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();for(var i=0;i<COR_N.length;i++)if(COR_N[i][0].test(t))return COR_N[i][1];return ""}
+function dotBg(h){var a=h.split(",");if(a.length<2)return a[0];var n=a.length;return "linear-gradient(135deg,"+a.map(function(c,i){return c+" "+(i*100/n)+"% "+((i+1)*100/n)+"%"}).join(",")+")"}
+function sel(p,pre){pre=pre||"";var id=pre+"v"+p.id,hs=p.vars.map(function(v){return v.hex&&v.hex.toLowerCase()!=="#cccccc"?v.hex:guessHex(v.cor||v.n)}),
+ sw=p.vars.length>1&&hs.every(Boolean)&&new Set(hs).size>1&&new Set(p.vars.map(function(v){return v.n})).size===p.vars.length;
+ if(sw)return '<div class="sw">'+p.vars.map(function(v,i){return '<button type="button" class="dot'+(i?'':' on')+'" style="background:'+dotBg(hs[i])+'" data-sw="'+id+':'+i+'" data-cor="'+escx(v.cor||"")+'" title="'+escx(v.n)+(v.s<3?' (últimas)':'')+'" aria-label="'+escx(v.n)+'"></button>'}).join("")+'</div><input type="hidden" id="'+id+'" value="0"><div class="sn" id="n'+id+'">'+escx(p.vars[0].n)+'</div>';
  return p.vars.length>1||p.vars[0].n?'<select class="var" id="'+id+'" aria-label="Escolha a opção">'+p.vars.map(function(v,i){return '<option value="'+i+'">'+escx(v.n)+(v.s<3?" (últimas)":"")+'</option>'}).join("")+'</select>':""}
 var WHATS="5542999793373", cart={}, cat="Todos", busca="";
 var $=function(i){return document.getElementById(i)};
@@ -359,6 +379,7 @@ function grid(){var q=busca,home=grp==="Todos"&&cat==="Todos"&&!q,h="";
   else{var G=GROUPS.filter(function(x){return x[0]===grp})[0],gcs=(!q&&G)?G[1]:null,qs=q.replace(/[<>&"]/g,"");
     var l=PRODUTOS.filter(function(p){return (!gcs||gcs.indexOf(p.cat)>-1)&&(q||cat==="Todos"||p.cat===cat)&&p.nome.toLowerCase().indexOf(q)>-1});
     h='<div class="crumb">Início'+(q?' › Busca':(G?' › '+G[0]:''))+(!q&&cat!=="Todos"?' › '+cat:'')+'</div><h1 class="pt">'+(q?'Resultados para “'+qs+'”':(cat!=="Todos"?cat:grp))+'</h1>';
+    if(G&&G[0]==="Rosto"&&!q)h+='<p><button class="pill" type="button" data-scan="1">✨ Descobrir meu tom de pele</button></p>';
     if(gcs)h+='<div class="pills">'+["Todos"].concat(gcs).map(function(c){return '<button class="pill" aria-pressed="'+(c===cat)+'" data-c="'+c+'">'+c+'</button>'}).join("")+'</div>';
     h+=l.length?'<div class="gr">'+l.map(card).join("")+'</div>':'<p class="empty">Nenhum produto encontrado. Tente outro nome ou chame a gente no WhatsApp.</p>'}
   $("grid").innerHTML=h}
@@ -429,7 +450,13 @@ $("cep").oninput=function(){var d=this.value.replace(/\D/g,"").slice(0,8);this.v
  sb("frete_regioes?select=nome,valor,prazo&ativo=eq.true&cep_ini=lte."+(+d)+"&cep_fim=gte."+(+d)+"&order=cep_ini.desc&limit=1").then(function(r){RG=r[0]||false;frete()}).catch(function(){RG=false;frete()})};
 var escx=function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var STX={recebido:"Pedido recebido",pago:"Pagamento confirmado",separando:"Separando seu pedido",enviado:"Enviado",entregue:"Entregue",cancelado:"Cancelado"};
-$("trkb").onclick=function(){$("tres").innerHTML="";$("trk").showModal()};
+function abrirTrk(){var L=[];try{L=JSON.parse(localStorage.getItem("marie-pedidos")||"[]")}catch(e){}
+ $("tres").innerHTML="";
+ $("tcods").innerHTML=L.length?'<p>Seus pedidos neste aparelho (toque para preencher):</p>'+L.map(function(c){return '<button type="button" class="tc" data-cod="'+escx(c)+'">'+escx(c)+'</button>'}).join(""):"";
+ $("thelp").innerHTML='Perdeu o código? Ele está na mensagem que você enviou no WhatsApp. Se não encontrar, <a target="_blank" rel="noopener" href="https://wa.me/'+WHATS+'?text='+encodeURIComponent("Olá, Marie! Perdi o código do meu pedido. Meu nome é ____ e meu telefone é ____.")+'">chame a Marie</a> com seu nome e telefone.';
+ $("trk").showModal()}
+$("tcods").addEventListener("click",function(e){var b=e.target.closest("[data-cod]");if(b){$("tcod").value=b.dataset.cod;$("ttel").focus()}});
+$("trkb").onclick=abrirTrk;
 $("tgo").onclick=function(){var b=$("tgo"),R=$("tres");R.textContent="Consultando…";b.disabled=true;
  fetch(SB_URL+"/rest/v1/rpc/consultar_pedido",{method:"POST",headers:sbh(),body:JSON.stringify({p_codigo:$("tcod").value.trim(),p_telefone:$("ttel").value})})
  .then(function(r){return r.json()}).then(function(j){
@@ -443,6 +470,7 @@ function finalizar(){
  var m=$("modo").value,tipo=m==="Motoboy"?"entrega":(m==="Correios"?"correios":"retirada");
  var nome=$("nome").value.trim(),tel=$("tel").value.trim(),end=$("end").value.trim(),cid=tipo==="entrega"?$("cid").value:"",cep=$("cep").value.replace(/\D/g,"");
  if(nome.length<2){err.textContent="Informe seu nome.";return}
+ if($("pag").value.indexOf("Dinheiro")===0&&tipo!=="retirada"){err.textContent="Dinheiro só na retirada. Escolha Pix ou Cartão para entrega.";return}
  if(tel.replace(/\D/g,"").length<10){err.textContent="Informe o telefone com DDD.";return}
  if(tipo==="entrega"&&!cid){err.textContent="Escolha a cidade da entrega.";return}
  if(tipo==="correios"&&cep.length!==8){err.textContent="Informe o CEP com 8 números.";return}
@@ -453,8 +481,9 @@ function finalizar(){
  .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j&&j.message||"Não foi possível enviar o pedido.");return j})})
  .then(function(j){
   cart={};draw();produtos();
+  try{var PL=JSON.parse(localStorage.getItem("marie-pedidos")||"[]");PL.unshift(j.codigo);localStorage.setItem("marie-pedidos",JSON.stringify(PL.filter(function(x,i){return PL.indexOf(x)===i}).slice(0,5)))}catch(e){}
   var msg="Olá, Marie! Fiz o pedido "+j.codigo+" no site. Nome: "+nome+". Pagamento: "+$("pag").value+($("pag").value==="Pix"?". Vou pagar por Pix e envio o comprovante.":". Como faço para pagar?");
-  $("done").innerHTML='<h3>Pedido recebido!</h3><p>Código: <b>'+j.codigo+'</b></p><p>Total: <b>'+brl(+j.total)+'</b>'+(tipo==="correios"&&j.frete==null?" (mais o frete dos Correios)":"")+'</p><p class="note">Guarde o código. '+(tipo==="retirada"?"Combine com a gente o horário da retirada.":"Falta combinar o pagamento"+(tipo==="correios"&&j.frete==null?" e o frete":"")+" pelo WhatsApp.")+'</p><p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+WHATS+'?text='+encodeURIComponent(msg)+'">Combinar pelo WhatsApp</a></p><p><button class="btn" id="again" style="background:var(--soft);color:var(--ink)">Continuar comprando</button></p>';
+  $("done").innerHTML='<h3>Pedido recebido!</h3><p>Código: <b>'+j.codigo+'</b></p><p>Total: <b>'+brl(+j.total)+'</b>'+(tipo==="correios"&&j.frete==null?" (mais o frete dos Correios)":"")+'</p><p class="note">Guarde o código. '+(tipo==="correios"&&j.frete==null?"Falta combinar o frete pelo WhatsApp. ":"")+(tipo==="retirada"?"Combine o horário da retirada pelo WhatsApp.":($("pag").value==="Pix"?(PIX?"Pague pelo Pix acima e envie o comprovante pelo WhatsApp.":"Vamos te enviar a chave Pix pelo WhatsApp."):($("pag").value==="Cartão"?"Vamos te enviar o link de pagamento pelo WhatsApp.":"Pagamento em dinheiro: combine pelo WhatsApp.")))+'</p><p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+WHATS+'?text='+encodeURIComponent(msg)+'">Avisar a Marie pelo WhatsApp</a></p><p><button class="btn" id="again" style="background:var(--soft);color:var(--ink)">Continuar comprando</button></p>';
   ["sc","lines","opts","tot","send","fr","note","err"].forEach(function(i){$(i).style.display="none"});$("done").hidden=false;pixBox(j,tipo);
   $("again").onclick=function(){["sc","lines","opts","tot","send","fr","note","err"].forEach(function(i){$(i).style.display=""});frete();$("done").hidden=true;open(false)}})
  .catch(function(e){err.textContent=e.message;produtos()})
@@ -469,7 +498,7 @@ function produtos(){
    L.push({novo:!!r.novo&&(Date.now()-new Date(r.criado_em))<2592e6,ult:vars.reduce(function(a,v){return a+v.s},0)<=3,id:r.id,cat:r.categoria,nome:r.nome,preco:+(promo?r.preco_promocional:r.preco),old:promo?+r.preco:0,vars:vars,img:((r.fotos||[])[0]||"").replace(/#cor=.*$/,""),fotos:fotosOf(r.fotos),descricao:r.descricao,tecido:r.tecido,cuidados:r.cuidados,sugestoes:r.sugestoes||[]})});
   LOADING=false;PRODUTOS=L;ONLINE=true;$("trkb").style.display="";
   Object.keys(cart).forEach(function(k){var q=k.split(":"),p=byId(q[0]),v=p&&p.vars[q[1]||0];if(!v)delete cart[k];else if(cart[k]>v.s)cart[k]=v.s});
-  $("send").textContent="Finalizar pedido";$("note").textContent="Depois de finalizar, combinamos o pagamento com você pelo WhatsApp.";
+  $("send").textContent="Finalizar pedido";$("note").textContent="Depois de finalizar, você recebe o código do pedido e as instruções de pagamento.";
   grid();draw()}).catch(function(e){console.warn("Produtos: usando lista fixa",e);LOADING=false;PRODUTOS=FIXO;grid()});
 }
 function carregar(){
@@ -492,7 +521,7 @@ function carregar(){
 }
 /* ---------- página do produto, cores e avaliações ---------- */
 var RT={},MP=null;
-function hexOk(h){return /^#[0-9a-f]{3,8}$/i.test(h||"")?h:""}
+function hexOk(h){return /^#[0-9a-f]{3,8}(,#[0-9a-f]{3,8}){0,2}$/i.test(h||"")?h:""}
 function fotosOf(a){return (a||[]).map(function(f){var i=f.indexOf("#cor=");if(i<0)return {u:f};var c=f.slice(i+5);try{c=decodeURIComponent(c)}catch(e){}return {u:f.slice(0,i),c:c}})}
 function rating(p){var r=RT[p.id];return r?'<div class="rt">★ '+(r.s/r.n).toFixed(1).replace(".",",")+' <span>('+r.n+')</span></div>':""}
 function stars(n){return "★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n)}
@@ -516,7 +545,7 @@ document.addEventListener("click",function(e){var t=e.target;
  if(t.id==="ppx"||t===$("pp"))$("pp").close()});
 /* ---------- menu hambúrguer ---------- */
 function menu(o){var m=$("menu");
- if(o){var h='<button class="mi" data-g="Todos">Início</button><p class="sep">Categorias</p>';
+ if(o){var h='<button class="mi" data-g="Todos">Início</button><button class="mi" id="mscan">✨ Descobrir meu tom de pele</button><p class="sep">Categorias</p>';
   GROUPS.forEach(function(g){
    if(g[1].length>1)h+='<details><summary>'+g[0]+'</summary><button class="mi" data-g="'+g[0]+'">Ver tudo em '+g[0]+'</button>'+g[1].map(function(c){return '<button class="mi sub" data-g="'+g[0]+'" data-c="'+c+'">'+c+'</button>'}).join("")+'</details>';
    else h+='<button class="mi" data-g="'+g[0]+'">'+g[0]+'</button>'});
@@ -527,10 +556,62 @@ function menu(o){var m=$("menu");
  m.classList.toggle("on",!!o);$("mv").classList.toggle("on",!!o);m.setAttribute("aria-hidden",!o);$("mbtn").setAttribute("aria-expanded",!!o)}
 $("mbtn").onclick=function(){menu(true)};$("mclose").onclick=function(){menu(false)};$("mv").onclick=function(){menu(false)};
 $("mlist").addEventListener("click",function(e){var t=e.target.closest(".mi");if(!t)return;
- if(t.id==="mtrk"){$("tres").innerHTML="";$("trk").showModal()}
+ if(t.id==="mtrk")abrirTrk();
  if(t.id==="mcart")open(true);
+ if(t.id==="mscan")scanOpen();
  menu(false)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")menu(false)});
+/* ---------- scanner de tom de pele (tudo no aparelho, a foto não é enviada) ---------- */
+var SC={img:null,w:0,h:0};
+function rgb2lab(r,g,b){function f(c){c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)}
+ var R=f(r),G=f(g),B=f(b),x=(R*.4124+G*.3576+B*.1805)/.95047,y=R*.2126+G*.7152+B*.0722,z=(R*.0193+G*.1192+B*.9505)/1.08883;
+ function t(v){return v>.008856?Math.cbrt(v):7.787*v+16/116}var fx=t(x),fy=t(y),fz=t(z);return [116*fy-16,500*(fx-fy),200*(fy-fz)]}
+function hex2rgb(h){h=String(h||"").split(",")[0].replace("#","");if(h.length===3)h=h.replace(/./g,"$&$&");return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+function scAuto(cv){var w=cv.width,h=cv.height,d=cv.getContext("2d").getImageData(0,0,w,h).data,px=[],cx=w/2,cy=h/2,rx=w*.26,ry=h*.28;
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){var dx=(x-cx)/rx,dy=(y-cy)/ry;if(dx*dx+dy*dy>1)continue;var i=(y*w+x)*4,r=d[i],g=d[i+1],b=d[i+2],
+  cb=128-.168736*r-.331264*g+.5*b,cr=128+.5*r-.418688*g-.081312*b;
+  if(cb>=77&&cb<=127&&cr>=133&&cr<=173&&r>g&&g>b*.8){var L=rgb2lab(r,g,b)[0];if(L>20&&L<92)px.push([L,r,g,b])}}
+ if(px.length<150)return null;
+ px.sort(function(p,q){return p[0]-q[0]});var a=Math.floor(px.length*.25),z=Math.ceil(px.length*.75),s=[0,0,0],n=0;
+ for(var k=a;k<z;k++){s[0]+=px[k][1];s[1]+=px[k][2];s[2]+=px[k][3];n++}
+ return s.map(function(v){return Math.round(v/n)})}
+function scPatch(cv,x,y){var r=7,x0=Math.max(0,Math.round(x)-r),y0=Math.max(0,Math.round(y)-r),w=Math.min(cv.width-x0,2*r+1),h=Math.min(cv.height-y0,2*r+1),d=cv.getContext("2d").getImageData(x0,y0,w,h).data,c=[[],[],[]];
+ for(var i=0;i<d.length;i+=4){c[0].push(d[i]);c[1].push(d[i+1]);c[2].push(d[i+2])}
+ return c.map(function(a){a.sort(function(p,q){return p-q});return a[a.length>>1]})}
+function scInfo(rgb){var lab=rgb2lab(rgb[0],rgb[1],rgb[2]),L=lab[0],h=Math.atan2(lab[2],lab[1])*180/Math.PI;
+ return {lab:lab,prof:L>=72?"Pele muito clara":L>=64?"Pele clara":L>=55?"Pele média":L>=45?"Pele morena":"Pele escura",sub:h>=62?"quente (dourado)":(h<=52?"frio (rosado)":"neutro")}}
+function scMatch(lab,cat,alvo,n){var best={};
+ PRODUTOS.forEach(function(p){if(p.cat!==cat)return;p.vars.forEach(function(v,i){var hx=v.hex;if(!hx||hx.toLowerCase()==="#cccccc")return;
+  var l=rgb2lab.apply(null,hex2rgb(hx)),dL=l[0]-(lab[0]+alvo),da=l[1]-lab[1],db=l[2]-lab[2],de=Math.sqrt(dL*dL*.7+da*da+db*db);
+  if(isNaN(de))return;if(!best[p.id]||de<best[p.id].de)best[p.id]={p:p,i:i,v:v,de:de}})});
+ return Object.keys(best).map(function(k){return best[k]}).filter(function(m){return m.de<=20}).sort(function(a,b){return a.de-b.de}).slice(0,n)}
+function scList(t,ms){return ms.length?'<h4>'+t+'</h4>'+ms.map(function(m){var tag=m.de<6?"Muito próximo":(m.de<12?"Próximo":"Aproximado");
+ return '<div class="scm"><i style="background:'+dotBg(m.v.hex)+'"></i><div><b>'+escx(m.p.nome)+'</b><br><small>'+escx(m.v.n||"Cor única")+' · '+tag+'</small></div><button class="add" type="button" data-scanadd="'+m.p.id+':'+m.i+'">COMPRAR</button></div>'}).join(""):""}
+function scResult(rgb,pt){var cv=$("scc"),ctx=cv.getContext("2d");ctx.drawImage(SC.img,0,0,cv.width,cv.height);
+ ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=4;ctx.beginPath();
+ if(pt)ctx.arc(pt[0],pt[1],10,0,7);else ctx.ellipse(cv.width/2,cv.height/2,cv.width*.26,cv.height*.28,0,0,7);ctx.stroke();
+ var inf=scInfo(rgb),bs=scMatch(inf.lab,"Base",0,5),cs=scMatch(inf.lab,"Corretivo",3,4);
+ $("scr").innerHTML='<div class="scr"><i style="background:rgb('+rgb.join(",")+')"></i><div><b>'+inf.prof+'</b><br><span class="note">Subtom '+inf.sub+'</span></div></div>'
+  +(bs.length||cs.length?scList("Bases que combinam",bs)+scList("Corretivos que combinam",cs):'<p class="note">Ainda não temos tons com cor cadastrada para comparar. Chame a Marie no WhatsApp que ela te ajuda a escolher.</p>')
+  +'<p class="note">É uma estimativa: a luz da foto muda a cor da pele. Se a cor acima não parecer com a sua, toque na sua bochecha na foto para ajustar.</p>'}
+function scShow(){var W=SC.w,H=SC.h;
+ $("scb").innerHTML='<h3>Seu tom de pele</h3><canvas id="scc" width="'+W+'" height="'+H+'" aria-label="Sua foto. Toque na bochecha para escolher o ponto"></canvas><div id="scr"></div><div class="scs"><button class="btn alt" type="button" id="scagain">Usar outra foto</button></div>';
+ var cv=$("scc");cv.getContext("2d").drawImage(SC.img,0,0,W,H);var rgb=scAuto(cv);
+ cv.onclick=function(e){var r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height;cv.getContext("2d").drawImage(SC.img,0,0,W,H);scResult(scPatch(cv,x,y),[x,y])};
+ $("scagain").onclick=scanOpen;
+ if(rgb)scResult(rgb,null);else{$("scr").innerHTML='<p class="note">Não consegui achar a pele na foto. Toque na sua bochecha na imagem, ou tire outra foto com mais luz.</p>'}}
+function scLoad(f){if(!f)return;var im=new Image(),u=URL.createObjectURL(f);
+ im.onload=function(){URL.revokeObjectURL(u);SC.img=im;SC.w=Math.min(480,im.naturalWidth);SC.h=Math.round(im.naturalHeight*SC.w/im.naturalWidth);scShow()};
+ im.onerror=function(){$("scb").insertAdjacentHTML("beforeend",'<p class="note" style="color:#b3261e">Não consegui abrir essa foto. Tente outra.</p>')};im.src=u}
+function scanOpen(){
+ $("scb").innerHTML='<h3>Descubra seu tom</h3><p class="note" style="font-size:13px">Tire uma selfie de frente, de dia, perto de uma janela, sem flash e sem filtro. Deixe o rosto limpo e o cabelo longe das bochechas. Sua foto fica só no seu aparelho: não é enviada nem salva.</p><div class="scs"><label class="btn" for="scf1">Tirar selfie</label><label class="btn alt" for="scf2">Escolher da galeria</label></div><input class="scf" id="scf1" type="file" accept="image/*" capture="user"><input class="scf" id="scf2" type="file" accept="image/*">';
+ $("scf1").onchange=$("scf2").onchange=function(){scLoad(this.files[0])};
+ if(!$("scan").open)$("scan").showModal()}
+$("scbtn").onclick=scanOpen;$("scx").onclick=function(){$("scan").close()};
+document.addEventListener("click",function(e){var t=e.target;if(t===$("scan")){$("scan").close();return}
+ if(t.closest("[data-scan]")){scanOpen();return}
+ var b=t.closest("[data-scanadd]");if(!b)return;var q=b.dataset.scanadd.split(":"),p=byId(q[0]),v=p&&p.vars[q[1]];if(!v)return;var k=q[0]+":"+q[1];
+ if((cart[k]||0)<v.s)cart[k]=(cart[k]||0)+1;else alert("Temos só "+v.s+" em estoque desta opção.");draw();$("scan").close();open(true)});
 var FIXO=PRODUTOS,LOADING=SB_URL.indexOf("COLE")<0;if(LOADING)PRODUTOS=[];
 chips();grid();draw();carregar();
 </script>

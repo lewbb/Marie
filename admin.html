@@ -213,7 +213,7 @@ function vPed(){
   const hj=new Date(),pm=P.filter(p=>{const d=new Date(p.criado_em);return p.status!=="cancelado"&&d.getMonth()===hj.getMonth()&&d.getFullYear()===hj.getFullYear()});
   const st=(v,l,k)=>`<div class="stat ${k||""}"><b>${v}</b><span>${l}</span></div>`;
   $("#view").innerHTML=`<div class="stats">${st(c("recebido"),"Novos pedidos","hot")}${st(c("aberto"),"Em aberto")}${st(pm.length,"Pedidos no mês")}${st(R(pm.reduce((n,p)=>n+Number(p.total||0),0)),"Vendas no mês")}</div><div class="chips">${ch.map(([k,l])=>`<button class="chip" data-a="fst" data-id="${k}" aria-pressed="${F.st===k}">${l} (${c(k)})</button>`).join("")}</div>
-  <div class="acts" style="margin:10px 0"><button class="btn" data-a="npd">+ Novo pedido (venda manual)</button></div><input id="pq" placeholder="Buscar por código, nome ou telefone" value="${esc(F.q)}"><div id="plist"></div>`;
+  <div class="acts" style="margin:10px 0"><button class="btn" data-a="npd">+ Novo pedido (venda manual)</button></div><input id="pq" placeholder="Buscar por código, nome ou telefone" value="${esc(F.q)}"><div id="plist"></div>${/[?&]limpar=1/.test(location.search)?`<div class="acts" style="margin-top:24px"><button class="btn alt red sm" style="color:#fff" data-a="dtodos">Excluir TODOS os pedidos</button></div>`:""}`;
   $("#pq").oninput=e=>{F.q=e.target.value;drawList()};drawList();
 }
 function drawList(){
@@ -234,7 +234,7 @@ function openPed(id){
   <tr><td class="sub">Subtotal</td><td>${R(p.subtotal)}</td></tr><tr><td class="sub">Frete</td><td>${p.frete?R(p.frete):"A combinar"}</td></tr><tr><td><b>Total</b></td><td><b>${R(p.total)}</b></td></tr></table></div>
   <div class="acts">${nx?`<button class="btn" data-a="st" data-id="${p.id}" data-s="${nx[0]}">${nx[1]}</button>`:""}
   <a class="btn alt" target="_blank" rel="noopener" href="${zap(p,`Oi, ${p.nome.split(" ")[0]}! Aqui é da Marie Makeup, sobre o seu pedido ${p.codigo}.`)}">Falar no WhatsApp</a>${p.status==="entregue"?`<a class="btn sm" target="_blank" rel="noopener" href="${zap(p,`Oi, ${p.nome.split(" ")[0]}! Aqui é da Marie Makeup. Seu pedido chegou direitinho? Conta pra gente como foi: leva 1 minuto e não precisa de cadastro. ${new URL("index.html?avaliar="+encodeURIComponent(p.codigo),location.href).href}`)}">Pedir avaliação pelo WhatsApp</a>`:""}</div>
-  ${["entregue","cancelado"].includes(p.status)?(p.status==="cancelado"?`<div class="acts"><button class="btn alt red sm" style="color:#fff" data-a="dped" data-id="${p.id}">Excluir pedido</button></div>`:""):`<div class="acts"><button class="btn alt red sm" style="color:#fff" data-a="st" data-id="${p.id}" data-s="cancelado">Cancelar pedido</button></div>`}
+  <div class="acts">${["entregue","cancelado"].includes(p.status)?"":`<button class="btn alt red sm" style="color:#fff" data-a="st" data-id="${p.id}" data-s="cancelado">Cancelar pedido</button>`}<button class="btn alt red sm" style="color:#fff" data-a="dped" data-id="${p.id}">Excluir pedido</button></div>
   <p class="hist">${ev.map(e=>`${ST[e.status]||e.status} em ${dt(e.criado_em)}`).join("<br>")}</p></div>`);
 }
 async function setSt(id,s){
@@ -446,8 +446,16 @@ async function npsave(){npRead();const f=NP.f,it=NP.itens.filter(x=>x.v).map(x=>
   try{const j=await api("rpc/criar_pedido",{method:"POST",body:{p_nome:f.n,p_telefone:f.t,p_tipo:f.y,p_cidade:f.c||null,p_endereco:f.y==="retirada"?null:(f.e||null),p_cep:f.y==="correios"?(f.z.replace(/\D/g,"")||null):null,p_itens:it}});
     P=await api(selP);PR=await api("produtos?select=*,variacoes(*)&order=criado_em.desc");lastNew=P.filter(p=>p.status==="recebido").length;closeM();render();toast("Pedido "+j.codigo+" criado");const p=P.find(x=>x.codigo===j.codigo);if(p)openPed(p.id)}
   catch(e){toast(e.message)}}
-async function dped(id){if(!confirm("Excluir este pedido de vez? Não dá para desfazer."))return;
-  try{await api(`pedido_eventos?pedido_id=eq.${id}`,{method:"DELETE"});await api(`pedido_itens?pedido_id=eq.${id}`,{method:"DELETE"});await api(`pedidos?id=eq.${id}`,{method:"DELETE"});P=P.filter(x=>x.id!==id);closeM();render();toast("Pedido excluído")}catch(e){toast(e.message)}}
+async function apagaPed(p){
+  if(!["entregue","cancelado"].includes(p.status))await api(`pedidos?id=eq.${p.id}`,{method:"PATCH",body:{status:"cancelado"}});
+  await api(`pedido_eventos?pedido_id=eq.${p.id}`,{method:"DELETE"});await api(`pedido_itens?pedido_id=eq.${p.id}`,{method:"DELETE"});await api(`pedidos?id=eq.${p.id}`,{method:"DELETE"})}
+async function dped(id){const p=P.find(x=>x.id===id);if(!p)return;const ab=!["entregue","cancelado"].includes(p.status);
+  if(!confirm(`Excluir o pedido ${p.codigo} de vez? Não dá para desfazer.`+(ab?" As peças voltam para o estoque.":"")))return;
+  try{await apagaPed(p);P=P.filter(x=>x.id!==id);if(ab)PR=await api("produtos?select=*,variacoes(*)&order=criado_em.desc");closeM();render();toast("Pedido excluído")}catch(e){toast(e.message)}}
+async function dtodos(){if(!P.length)return toast("Não há pedidos.");
+  if(prompt(`Isto exclui TODOS os ${P.length} pedidos, sem volta. Pedidos em aberto devolvem as peças ao estoque; os entregues não. Para confirmar, digite EXCLUIR:`)!=="EXCLUIR")return;
+  try{for(const p of [...P]){await apagaPed(p);P=P.filter(x=>x.id!==p.id)}PR=await api("produtos?select=*,variacoes(*)&order=criado_em.desc");closeM();render();toast("Todos os pedidos foram excluídos")}
+  catch(e){P=await api(selP).catch(()=>P);render();toast(e.message)}}
 /* ---------- importar produtos do site antigo (Kyte) ---------- */
 let IMP=null;
 const impRules=[[/bruma/,"Brumas fixadoras"],[/sobrancelha/,"Sobrancelhas"],[/cilios post|cola cilios|cilios ruby|^cilios/,"Cílios postiços"],[/mascara de cilios/,"Máscara de cílios"],[/pincel|esponja/,"Pincéis e esponjas"],[/cheek|blush/,"Blush"],[/bronzer|contorno/,"Contorno"],[/iluminador/,"Iluminador"],[/delineador/,"Delineador"],[/lapis de olho/,"Lápis de olho"],[/lapis labial|kit labial/,"Lápis labial"],[/gloss|lip oil/,"Gloss"],[/batom|tint/,"Batom"],[/balm/,"Balm"],[/corretivo/,"Corretivo"],[/primer|blindagem/,"Primer e blindagem"],[/paleta/,"Paletas"],[/^po /,"Pó facial"],[/base/,"Base"],[/esfoliante/,"Esfoliantes"],[/hidratante|geleia/,"Hidratante corporal"],[/acido|sabonete|mascara facial|protetor|serum|body splash|lenco/,"Corpo e rosto"],[/presilha|elastico|faixa|touca|livro|cabelo/,"Cabelos e infantil"]];
@@ -522,7 +530,7 @@ document.addEventListener("click",e=>{
   else if(a==="sclr"){const w=b.closest(".si");w.querySelector("[data-sp]").value="";w.querySelector("img").src=w.classList.contains("w")?sitePHW(0,"teste"):sitePH(0,"teste");toast("Foto de teste. Toque em Salvar.")}
   else if(a==="scfg")scfg();else if(a==="scid")scid(+id);else if(a==="dcid")dcid(+id);else if(a==="ncid")ncid();else if(a==="senha")senha();
   else if(a==="sfr")sfr(+id);else if(a==="dfr")dfr(+id);else if(a==="nfr")nfr();
-  else if(a==="npd")npd();else if(a==="imp")impOpen();else if(a==="impgo")impGo();else if(a==="npi"){npRead();NP.itens.push({v:"",q:"1"});npDraw()}else if(a==="npsave")npsave();else if(a==="dped")dped(id);
+  else if(a==="npd")npd();else if(a==="imp")impOpen();else if(a==="impgo")impGo();else if(a==="npi"){npRead();NP.itens.push({v:"",q:"1"});npDraw()}else if(a==="npsave")npsave();else if(a==="dped")dped(id);else if(a==="dtodos")dtodos();
 });
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.fc!==undefined){sync();const i=+e.target.dataset.fc,b=E.fotos[i].replace(/#cor=.*$/,""),v=e.target.value;E.fotos[i]=v?b+"#cor="+encodeURIComponent(v):b;drawEd();return}if(e.target.id==="up"&&e.target.files.length)addFotos([...e.target.files])});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeM()});
