@@ -240,7 +240,7 @@ function openPed(id){
   <tr><td class="sub">Subtotal</td><td>${R(p.subtotal)}</td></tr><tr><td class="sub">Frete</td><td>${p.frete?R(p.frete):"A combinar"}</td></tr><tr><td><b>Total</b></td><td><b>${R(p.total)}</b></td></tr></table></div>
   <div class="acts">${nx?`<button class="btn" data-a="st" data-id="${p.id}" data-s="${nx[0]}">${nx[1]}</button>`:""}
   <a class="btn alt" target="_blank" rel="noopener" href="${zap(p,`Oi, ${p.nome.split(" ")[0]}! Aqui é da Marie Makeup, sobre o seu pedido ${p.codigo}.`)}">Falar no WhatsApp</a>${p.status==="entregue"?`<a class="btn sm" target="_blank" rel="noopener" href="${zap(p,`Oi, ${p.nome.split(" ")[0]}! Aqui é da Marie Makeup. Seu pedido chegou direitinho? Conta pra gente como foi: leva 1 minuto e não precisa de cadastro. ${new URL("index.html?avaliar="+encodeURIComponent(p.codigo),location.href).href}`)}">Pedir avaliação pelo WhatsApp</a>`:""}</div>
-  <div class="acts"><button class="btn alt sm" data-a="etq" data-id="${p.id}">Etiqueta de envio</button><button class="btn alt sm" data-a="sep" data-id="${p.id}">Resumo para separar</button><button class="btn alt sm" data-a="cpd" data-id="${p.id}">Copiar dados de envio</button></div>
+  <div class="acts"><button class="btn alt sm" data-a="etq" data-id="${p.id}">Etiqueta de envio</button><button class="btn alt sm" data-a="sep" data-id="${p.id}">Resumo para separar</button><button class="btn alt sm" data-a="nota" data-id="${p.id}">Comprovante / declaração</button><button class="btn alt sm" data-a="cpd" data-id="${p.id}">Copiar dados de envio</button></div>
   <div class="acts">${["entregue","cancelado"].includes(p.status)?"":`<button class="btn alt red sm" style="color:#fff" data-a="st" data-id="${p.id}" data-s="cancelado">Cancelar pedido</button>`}<button class="btn alt red sm" style="color:#fff" data-a="dped" data-id="${p.id}">Excluir pedido</button></div>
   <p class="hist">${ev.map(e=>`${ST[e.status]||e.status} em ${dt(e.criado_em)}`).join("<br>")}</p></div>`);
 }
@@ -518,7 +518,7 @@ function copiarLink(id){const p=PR.find(x=>x.id===id);if(!p)return;const u=lojaU
 
 /* ---------- etiqueta e resumo de envio ---------- */
 /* EDITE AQUI os dados do remetente que saem na etiqueta */
-const REM={nome:"Marie Makeup",linha1:"Rua do Bronze",linha2:"Carambeí – PR",tel:""};
+const REM={nome:"Marie Makeup",linha1:"Rua do Bronze",linha2:"Carambeí – PR",tel:"",doc:""}; /* doc = CPF ou CNPJ (opcional) */
 const TIPO={retirada:"Retirada na loja",entrega:"Motoboy",correios:"Correios"};
 const cepDe=p=>{const m=String(p.cep||"").replace(/\D/g,"")||((String(p.endereco||"").match(/\d{5}-?\d{3}/)||[""])[0].replace(/\D/g,""));return m.length===8?m.slice(0,5)+"-"+m.slice(5):""};
 const pecas=p=>p.pedido_itens.reduce((n,i)=>n+i.quantidade,0);
@@ -535,15 +535,27 @@ function sepHTML(p){
   <table>${p.pedido_itens.map(i=>`<tr><td class="ck">☐</td><td><b>${i.quantidade}x</b> ${esc(i.nome)}<br><small>${esc([i.cor,i.tamanho].filter(x=>x&&x!=="Único").join(" · "))}</small></td><td class="r">${R(i.preco_unit*i.quantidade)}</td></tr>`).join("")}
   <tr><td></td><td class="r">Subtotal</td><td class="r">${R(p.subtotal)}</td></tr><tr><td></td><td class="r">Frete</td><td class="r">${p.frete?R(p.frete):"a combinar"}</td></tr><tr><td></td><td class="r"><b>Total</b></td><td class="r"><b>${R(p.total)}</b></td></tr></table>
   <p class="obs">Pedido feito em ${dt(p.criado_em)} · ${p.pagamento_status?esc(PGS[p.pagamento_status]||p.pagamento_status):"pagamento: confira no painel"}</p></div>`}
+function notaHTML(p){const ret=p.tipo==="retirada",cep=cepDe(p);
+  return `<div class="nf"><div class="nh"><div><div class="ln">${esc(REM.nome)}</div><div>${esc(REM.linha1)}${REM.linha2?" · "+esc(REM.linha2):""}${REM.tel?"<br>Tel.: "+esc(REM.tel):""}${REM.doc?"<br>CPF/CNPJ: "+esc(REM.doc):""}</div></div><div class="nt"><b>COMPROVANTE DE VENDA</b><br>Pedido <b>${esc(p.codigo)}</b><br>${dt(p.criado_em)}</div></div>
+  <div class="bx"><div class="k">DESTINATÁRIO</div><b>${esc(p.nome)}</b> · Tel.: ${esc(p.telefone)}<br>${ret?"Retirada na loja":esc(p.endereco||"")+" · "+esc(p.cidade||"")+(cep?" · CEP "+esc(cep):"")}</div>
+  <table class="it"><tr><th>Item</th><th>Descrição</th><th>Qtd</th><th>Valor unit.</th><th>Total</th></tr>${p.pedido_itens.map((i,k)=>`<tr><td>${k+1}</td><td>${esc(i.nome)}${[i.cor,i.tamanho].filter(x=>x&&x!=="Único").length?"<br><small>"+esc([i.cor,i.tamanho].filter(x=>x&&x!=="Único").join(" · "))+"</small>":""}</td><td class="c">${i.quantidade}</td><td class="r">${R(i.preco_unit)}</td><td class="r">${R(i.preco_unit*i.quantidade)}</td></tr>`).join("")}</table>
+  <table class="tt"><tr><td>Subtotal dos produtos</td><td class="r">${R(p.subtotal)}</td></tr><tr><td>Frete</td><td class="r">${ret?"—":p.frete?R(p.frete):"a combinar"}</td></tr><tr class="g"><td>TOTAL</td><td class="r">${R(p.total)}</td></tr></table>
+  <div class="two"><div class="bx"><div class="k">RECEBIMENTO</div>${esc(TIPO[p.tipo]||"")} · ${pecas(p)} peça(s)</div><div class="bx"><div class="k">PESO TOTAL</div>__________ kg</div></div>
+  <p class="decl">Declaro que o conteúdo desta remessa é composto apenas pelos produtos listados acima (maquiagem e cosméticos), que não contém itens de transporte proibido e que as informações são verdadeiras.</p>
+  <div class="ass"><div>_______________________________<br>${esc(REM.nome)}</div><div>Data: ____/____/______</div></div>
+  <p class="av">Documento sem valor fiscal. Não substitui nota fiscal.</p></div>`}
 function imprimir(ids,modo){
   const L=ids.map(i=>P.find(x=>x.id===i)).filter(Boolean);if(!L.length)return toast("Nenhum pedido para imprimir.");
-  const etq=modo==="etq",w=window.open("","_blank");if(!w)return toast("Libere os pop-ups do navegador para imprimir.");
-  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${etq?"Etiquetas":"Resumo para separar"}</title><style>
+  const etq=modo==="etq",tit={etq:"Etiquetas",sep:"Resumo para separar",nota:"Comprovante de venda"}[modo],w=window.open("","_blank");if(!w)return toast("Libere os pop-ups do navegador para imprimir.");
+  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${tit}</title><style>
   @page{size:${etq?"100mm 150mm":"A4"};margin:${etq?"4mm":"14mm"}}*{box-sizing:border-box}body{margin:0;font:14px/1.35 Arial,Helvetica,sans-serif;color:#000}
   .lb{width:92mm;height:140mm;border:2px solid #000;padding:5mm;page-break-after:always;display:flex;flex-direction:column;gap:2mm;overflow:hidden}.lb:last-child{page-break-after:auto}
   .k{font-size:10px;letter-spacing:.12em;font-weight:700;color:#444}.big{font-size:22px;font-weight:700;line-height:1.15}.end{font-size:16px}.cod{font-size:28px;font-weight:700;letter-spacing:.04em}hr{border:0;border-top:1.5px dashed #000;width:100%;margin:2mm 0}.row{display:flex;justify-content:space-between;align-items:flex-end}
   .sp{page-break-inside:avoid;margin-bottom:10mm;border-bottom:1px dashed #999;padding-bottom:6mm}.sp h2{margin:0 0 4px;font-size:20px}.sp small{font-weight:400;color:#555}.sp table{width:100%;border-collapse:collapse;margin-top:6px}.sp td{padding:5px 4px;border-bottom:1px solid #ddd;vertical-align:top}.ck{width:22px;font-size:20px}.r{text-align:right;white-space:nowrap}.obs{color:#555;font-size:12px}
-  </style></head><body>${L.map(etq?etqHTML:sepHTML).join("")}</body></html>`);
+  .nf{page-break-after:always;font-size:13px}.nf:last-child{page-break-after:auto}.nh{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}.ln{font-size:22px;font-weight:700}.nt{text-align:right;font-size:13px}
+  .bx{border:1.5px solid #000;padding:7px 9px;margin-bottom:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.it,.tt{width:100%;border-collapse:collapse;margin-bottom:8px}.it th{background:#eee;border:1px solid #000;padding:5px;font-size:11px;text-align:left}.it td{border:1px solid #000;padding:5px;vertical-align:top}.c{text-align:center}.tt{width:55%;margin-left:auto}.tt td{border:1px solid #000;padding:5px}.tt .g td{font-weight:700;font-size:15px;background:#eee}
+  .decl{margin-top:14px;font-size:12px}.ass{display:flex;justify-content:space-between;margin-top:34px;font-size:12px}.av{margin-top:18px;text-align:center;font-size:11px;color:#555}
+  </style></head><body>${L.map({etq:etqHTML,sep:sepHTML,nota:notaHTML}[modo]).join("")}</body></html>`);
   w.document.close();setTimeout(()=>{w.focus();w.print()},400)}
 function etqLote(){const ids=P.filter(p=>["pago","separando"].includes(p.status)&&p.tipo!=="retirada").map(p=>p.id);
   if(!ids.length)return toast("Não há pedidos pagos ou em separação para enviar.");imprimir(ids,"etq")}
@@ -619,7 +631,7 @@ document.addEventListener("click",e=>{
   else if(a==="ped")openPed(id);
   else if(a==="st")setSt(id,b.dataset.s);
   else if(a==="x")closeM();
-  else if(a==="etq")imprimir([id],"etq");else if(a==="sep")imprimir([id],"sep");else if(a==="cpd")copiarEnvio(id);else if(a==="etqlote")etqLote();
+  else if(a==="etq")imprimir([id],"etq");else if(a==="sep")imprimir([id],"sep");else if(a==="nota")imprimir([id],"nota");else if(a==="cpd")copiarEnvio(id);else if(a==="etqlote")etqLote();
   else if(a==="plink")copiarLink(id);
   else if(a==="rper"){RP=id;vRel()}else if(a==="rcsv")relCsv();
   else if(a==="novo")edit(null);
