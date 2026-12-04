@@ -110,6 +110,12 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--baby);box-s
 .prod{border-radius:20px;transition:transform .2s,box-shadow .2s}.prod:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(61,31,49,.14)}
 .modal{border-radius:26px;box-shadow:0 30px 80px rgba(61,31,49,.3)}.mh{border-radius:26px 26px 0 0}
 .savebar{background:linear-gradient(180deg,rgba(246,250,253,0),#fff8fb 40%)}
+
+/* ---- relatorios, etiquetas ---- */
+.rel-sec{margin-top:18px}.rel-sec h2{font-size:1.15rem;font-weight:500;margin:0 0 2px}
+.rel-two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.rbar{height:7px;border-radius:9px;background:var(--baby);margin-top:4px}
+.rel-two table td:nth-child(2){text-align:center;width:56px}
 </style>
 </head>
 <body>
@@ -200,12 +206,12 @@ async function poll(){
     if(tab==="pedidos"&&!$("#ov").classList.contains("on")){drawTabs();drawList()}}catch(e){}
 }
 /* ---------- estrutura ---------- */
-const TIC={"pedidos": "<path d=\"M6 2L4 6v14a2 2 0 002 2h12a2 2 0 002-2V6l-2-4z\"/><path d=\"M4 6h16M16 10a4 4 0 01-8 0\"/>", "produtos": "<path d=\"M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.2\"/>", "avaliacoes": "<path d=\"M12 2l3 6.9 7.4.7-5.6 4.9 1.7 7.3L12 17.8l-6.5 4 1.7-7.3L1.6 9.6 9 8.9z\"/>", "site": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"M21 15l-5-5L5 21\"/>", "ajustes": "<path d=\"M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0\"/><circle cx=\"16\" cy=\"6\" r=\"2\"/><circle cx=\"10\" cy=\"12\" r=\"2\"/><circle cx=\"18\" cy=\"18\" r=\"2\"/>"};
+const TIC={"relatorios":"<path d=\"M4 20V10M10 20V4M16 20v-7M21 20H3\"/>","pedidos": "<path d=\"M6 2L4 6v14a2 2 0 002 2h12a2 2 0 002-2V6l-2-4z\"/><path d=\"M4 6h16M16 10a4 4 0 01-8 0\"/>", "produtos": "<path d=\"M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.2\"/>", "avaliacoes": "<path d=\"M12 2l3 6.9 7.4.7-5.6 4.9 1.7 7.3L12 17.8l-6.5 4 1.7-7.3L1.6 9.6 9 8.9z\"/>", "site": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"M21 15l-5-5L5 21\"/>", "ajustes": "<path d=\"M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0\"/><circle cx=\"16\" cy=\"6\" r=\"2\"/><circle cx=\"10\" cy=\"12\" r=\"2\"/><circle cx=\"18\" cy=\"18\" r=\"2\"/>"};
 function drawTabs(){
   const n=P.filter(p=>p.status==="recebido").length;
-  $("#tabs").innerHTML=[["pedidos","Pedidos"],["produtos","Produtos"],["avaliacoes","Avaliações"],["site","Site"],["ajustes","Ajustes"]].map(([k,l])=>`<button class="tab" data-a="tab" data-id="${k}" aria-pressed="${tab===k}"><svg viewBox="0 0 24 24" aria-hidden="true">${TIC[k]}</svg><span>${l}</span>${k==="pedidos"&&n?`<i>${n}</i>`:""}</button>`).join("");
+  $("#tabs").innerHTML=[["pedidos","Pedidos"],["produtos","Produtos"],["avaliacoes","Avaliações"],["relatorios","Relatórios"],["site","Site"],["ajustes","Ajustes"]].map(([k,l])=>`<button class="tab" data-a="tab" data-id="${k}" aria-pressed="${tab===k}"><svg viewBox="0 0 24 24" aria-hidden="true">${TIC[k]}</svg><span>${l}</span>${k==="pedidos"&&n?`<i>${n}</i>`:""}</button>`).join("");
 }
-function render(){drawTabs();({pedidos:vPed,produtos:vProd,avaliacoes:vAval,ajustes:vAj,site:vSite})[tab]()}
+function render(){drawTabs();({pedidos:vPed,produtos:vProd,avaliacoes:vAval,relatorios:vRel,ajustes:vAj,site:vSite})[tab]()}
 /* ---------- pedidos ---------- */
 function vPed(){
   const c=s=>P.filter(p=>s==="aberto"?!["entregue","cancelado"].includes(p.status):s==="todos"?true:p.status===s).length;
@@ -213,7 +219,7 @@ function vPed(){
   const hj=new Date(),pm=P.filter(p=>{const d=new Date(p.criado_em);return p.status!=="cancelado"&&d.getMonth()===hj.getMonth()&&d.getFullYear()===hj.getFullYear()});
   const st=(v,l,k)=>`<div class="stat ${k||""}"><b>${v}</b><span>${l}</span></div>`;
   $("#view").innerHTML=`<div class="stats">${st(c("recebido"),"Novos pedidos","hot")}${st(c("aberto"),"Em aberto")}${st(pm.length,"Pedidos no mês")}${st(R(pm.reduce((n,p)=>n+Number(p.total||0),0)),"Vendas no mês")}</div><div class="chips">${ch.map(([k,l])=>`<button class="chip" data-a="fst" data-id="${k}" aria-pressed="${F.st===k}">${l} (${c(k)})</button>`).join("")}</div>
-  <div class="acts" style="margin:10px 0"><button class="btn" data-a="npd">+ Novo pedido (venda manual)</button></div><input id="pq" placeholder="Buscar por código, nome ou telefone" value="${esc(F.q)}"><div id="plist"></div>${/[?&]limpar=1/.test(location.search)?`<div class="acts" style="margin-top:24px"><button class="btn alt red sm" style="color:#fff" data-a="dtodos">Excluir TODOS os pedidos</button></div>`:""}`;
+  <div class="acts" style="margin:10px 0"><button class="btn" data-a="npd">+ Novo pedido (venda manual)</button><button class="btn alt" data-a="etqlote">Imprimir etiquetas dos pedidos para enviar</button></div><input id="pq" placeholder="Buscar por código, nome ou telefone" value="${esc(F.q)}"><div id="plist"></div>${/[?&]limpar=1/.test(location.search)?`<div class="acts" style="margin-top:24px"><button class="btn alt red sm" style="color:#fff" data-a="dtodos">Excluir TODOS os pedidos</button></div>`:""}`;
   $("#pq").oninput=e=>{F.q=e.target.value;drawList()};drawList();
 }
 function drawList(){
@@ -234,6 +240,7 @@ function openPed(id){
   <tr><td class="sub">Subtotal</td><td>${R(p.subtotal)}</td></tr><tr><td class="sub">Frete</td><td>${p.frete?R(p.frete):"A combinar"}</td></tr><tr><td><b>Total</b></td><td><b>${R(p.total)}</b></td></tr></table></div>
   <div class="acts">${nx?`<button class="btn" data-a="st" data-id="${p.id}" data-s="${nx[0]}">${nx[1]}</button>`:""}
   <a class="btn alt" target="_blank" rel="noopener" href="${zap(p,`Oi, ${p.nome.split(" ")[0]}! Aqui é da Marie Makeup, sobre o seu pedido ${p.codigo}.`)}">Falar no WhatsApp</a>${p.status==="entregue"?`<a class="btn sm" target="_blank" rel="noopener" href="${zap(p,`Oi, ${p.nome.split(" ")[0]}! Aqui é da Marie Makeup. Seu pedido chegou direitinho? Conta pra gente como foi: leva 1 minuto e não precisa de cadastro. ${new URL("index.html?avaliar="+encodeURIComponent(p.codigo),location.href).href}`)}">Pedir avaliação pelo WhatsApp</a>`:""}</div>
+  <div class="acts"><button class="btn alt sm" data-a="etq" data-id="${p.id}">Etiqueta de envio</button><button class="btn alt sm" data-a="sep" data-id="${p.id}">Resumo para separar</button><button class="btn alt sm" data-a="cpd" data-id="${p.id}">Copiar dados de envio</button></div>
   <div class="acts">${["entregue","cancelado"].includes(p.status)?"":`<button class="btn alt red sm" style="color:#fff" data-a="st" data-id="${p.id}" data-s="cancelado">Cancelar pedido</button>`}<button class="btn alt red sm" style="color:#fff" data-a="dped" data-id="${p.id}">Excluir pedido</button></div>
   <p class="hist">${ev.map(e=>`${ST[e.status]||e.status} em ${dt(e.criado_em)}`).join("<br>")}</p></div>`);
 }
@@ -251,7 +258,7 @@ function vProd(){
 function drawProd(){
   const q=PQ.trim().toLowerCase(),l=PR.filter(p=>!q||p.nome.toLowerCase().includes(q));
   $("#pgrid").innerHTML=l.length?l.map(p=>`<div class="card prod ${p.ativo?"":"off"}">${p.fotos[0]?`<img src="${esc(p.fotos[0])}" alt="" loading="lazy">`:`<div class="noimg">sem foto</div>`}<div class="b"><b>${esc(p.nome)}</b><p>${p.preco_promocional!=null?R(p.preco_promocional)+" (de "+R(p.preco)+")":R(p.preco)}<br>${stock(p)?stock(p)+" em estoque"+(stock(p)<=3?" <span style='color:var(--bad)'>· acabando</span>":""):"<span style='color:var(--bad)'>Esgotado</span>"} · ${p.ativo?"Visível":"Oculto"}</p>
-  <div class="ac"><button class="btn sm" data-a="edit" data-id="${p.id}">Editar</button><button class="btn alt sm" data-a="dup" data-id="${p.id}">Duplicar</button><button class="btn alt sm" data-a="del" data-id="${p.id}">Excluir</button></div></div></div>`).join(""):`<p class="empty" style="grid-column:1/-1">Nenhum produto. Toque em "+ Novo".</p>`;
+  <div class="ac"><button class="btn sm" data-a="edit" data-id="${p.id}">Editar</button><button class="btn alt sm" data-a="dup" data-id="${p.id}">Duplicar</button><button class="btn alt sm" data-a="plink" data-id="${p.id}">Copiar link</button><button class="btn alt sm" data-a="del" data-id="${p.id}">Excluir</button></div></div></div>`).join(""):`<p class="empty" style="grid-column:1/-1">Nenhum produto. Toque em "+ Novo".</p>`;
 }
 function mkE(p){
   const cores=[];
@@ -502,6 +509,103 @@ async function impGo(){
     catch(x){err.push(o.nome+": "+x.message)}}
   PR=await api("produtos?select=*,variacoes(*)&order=criado_em.desc");render();
   modal(`<div class="mh"><h3>Importação concluída</h3><button data-a="x">×</button></div><div class="mb"><p><b>${ok}</b> produtos importados.</p><p>Fotos copiadas para a sua loja: <b>${fc}</b>${ff?` · <b style="color:var(--bad)">${ff}</b> não puderam ser copiadas e ficaram apontando para o site antigo`:""}.</p>${err.length?`<p style="color:var(--bad)">Falharam (${err.length}):</p><ul>${err.map(e=>`<li>${esc(e)}</li>`).join("")}</ul>`:""}<p class="sub">Confira os produtos na lista, ajuste cores, descrição e o que mais precisar.</p></div>`)}
+
+/* ---------- link do produto ---------- */
+const slug=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
+const lojaURL=()=>new URL(/\/admin\.html$/i.test(location.pathname)?"index.html":"../",location.href).href.split("#")[0].split("?")[0];
+function copiarLink(id){const p=PR.find(x=>x.id===id);if(!p)return;const u=lojaURL()+"#/p/"+p.id+"/"+slug(p.nome);
+  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Link copiado")).catch(()=>prompt("Copie o link:",u))}
+
+/* ---------- etiqueta e resumo de envio ---------- */
+/* EDITE AQUI os dados do remetente que saem na etiqueta */
+const REM={nome:"Marie Makeup",linha1:"Rua do Bronze",linha2:"Carambeí – PR",tel:""};
+const TIPO={retirada:"Retirada na loja",entrega:"Motoboy",correios:"Correios"};
+const cepDe=p=>{const m=String(p.cep||"").replace(/\D/g,"")||((String(p.endereco||"").match(/\d{5}-?\d{3}/)||[""])[0].replace(/\D/g,""));return m.length===8?m.slice(0,5)+"-"+m.slice(5):""};
+const pecas=p=>p.pedido_itens.reduce((n,i)=>n+i.quantidade,0);
+const itemTxt=i=>`${i.quantidade}x ${i.nome}${[i.cor,i.tamanho].filter(x=>x&&x!=="Único").length?" ("+[i.cor,i.tamanho].filter(x=>x&&x!=="Único").join(" · ")+")":""}`;
+function etqHTML(p){
+  if(p.tipo==="retirada")return `<div class="lb"><div class="k">RETIRADA NA LOJA</div><div class="big">${esc(p.nome)}</div><div>${esc(p.telefone)}</div><hr><div class="k">PEDIDO</div><div class="cod">${esc(p.codigo)}</div><div>${pecas(p)} peça(s)</div></div>`;
+  const cep=cepDe(p);
+  return `<div class="lb"><div class="k">DESTINATÁRIO</div><div class="big">${esc(p.nome)}</div><div class="end">${esc(p.endereco||"")}</div><div class="end">${esc(p.cidade||"")}${cep?" · CEP "+esc(cep):""}</div><div>Tel.: ${esc(p.telefone)}</div><hr>
+  <div class="k">REMETENTE</div><div>${esc(REM.nome)}<br>${esc(REM.linha1)}${REM.linha2?" · "+esc(REM.linha2):""}${REM.tel?"<br>Tel.: "+esc(REM.tel):""}</div><hr>
+  <div class="row"><div><div class="k">PEDIDO</div><div class="cod">${esc(p.codigo)}</div></div><div style="text-align:right"><div class="k">${esc(TIPO[p.tipo]||"")}</div><div>${pecas(p)} peça(s)</div></div></div></div>`}
+function sepHTML(p){
+  return `<div class="sp"><h2>Pedido ${esc(p.codigo)} <small>· ${esc(ST[p.status]||p.status)}</small></h2>
+  <p><b>${esc(p.nome)}</b> · ${esc(p.telefone)}<br>${p.tipo==="retirada"?"Retirada na loja":esc(TIPO[p.tipo]||"")+" · "+esc(p.endereco||"")+" · "+esc(p.cidade||"")+(cepDe(p)?" · CEP "+esc(cepDe(p)):"")}</p>
+  <table>${p.pedido_itens.map(i=>`<tr><td class="ck">☐</td><td><b>${i.quantidade}x</b> ${esc(i.nome)}<br><small>${esc([i.cor,i.tamanho].filter(x=>x&&x!=="Único").join(" · "))}</small></td><td class="r">${R(i.preco_unit*i.quantidade)}</td></tr>`).join("")}
+  <tr><td></td><td class="r">Subtotal</td><td class="r">${R(p.subtotal)}</td></tr><tr><td></td><td class="r">Frete</td><td class="r">${p.frete?R(p.frete):"a combinar"}</td></tr><tr><td></td><td class="r"><b>Total</b></td><td class="r"><b>${R(p.total)}</b></td></tr></table>
+  <p class="obs">Pedido feito em ${dt(p.criado_em)} · ${p.pagamento_status?esc(PGS[p.pagamento_status]||p.pagamento_status):"pagamento: confira no painel"}</p></div>`}
+function imprimir(ids,modo){
+  const L=ids.map(i=>P.find(x=>x.id===i)).filter(Boolean);if(!L.length)return toast("Nenhum pedido para imprimir.");
+  const etq=modo==="etq",w=window.open("","_blank");if(!w)return toast("Libere os pop-ups do navegador para imprimir.");
+  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${etq?"Etiquetas":"Resumo para separar"}</title><style>
+  @page{size:${etq?"100mm 150mm":"A4"};margin:${etq?"4mm":"14mm"}}*{box-sizing:border-box}body{margin:0;font:14px/1.35 Arial,Helvetica,sans-serif;color:#000}
+  .lb{width:92mm;height:140mm;border:2px solid #000;padding:5mm;page-break-after:always;display:flex;flex-direction:column;gap:2mm;overflow:hidden}.lb:last-child{page-break-after:auto}
+  .k{font-size:10px;letter-spacing:.12em;font-weight:700;color:#444}.big{font-size:22px;font-weight:700;line-height:1.15}.end{font-size:16px}.cod{font-size:28px;font-weight:700;letter-spacing:.04em}hr{border:0;border-top:1.5px dashed #000;width:100%;margin:2mm 0}.row{display:flex;justify-content:space-between;align-items:flex-end}
+  .sp{page-break-inside:avoid;margin-bottom:10mm;border-bottom:1px dashed #999;padding-bottom:6mm}.sp h2{margin:0 0 4px;font-size:20px}.sp small{font-weight:400;color:#555}.sp table{width:100%;border-collapse:collapse;margin-top:6px}.sp td{padding:5px 4px;border-bottom:1px solid #ddd;vertical-align:top}.ck{width:22px;font-size:20px}.r{text-align:right;white-space:nowrap}.obs{color:#555;font-size:12px}
+  </style></head><body>${L.map(etq?etqHTML:sepHTML).join("")}</body></html>`);
+  w.document.close();setTimeout(()=>{w.focus();w.print()},400)}
+function etqLote(){const ids=P.filter(p=>["pago","separando"].includes(p.status)&&p.tipo!=="retirada").map(p=>p.id);
+  if(!ids.length)return toast("Não há pedidos pagos ou em separação para enviar.");imprimir(ids,"etq")}
+function copiarEnvio(id){const p=P.find(x=>x.id===id);if(!p)return;
+  const t=[p.nome,"Tel.: "+p.telefone,p.tipo==="retirada"?"Retirada na loja":[p.endereco,p.cidade,cepDe(p)?"CEP "+cepDe(p):""].filter(Boolean).join(" - "),"Pedido "+p.codigo+" · "+pecas(p)+" peça(s)"].join("\n");
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Dados copiados")).catch(()=>prompt("Copie os dados:",t))}
+
+/* ---------- relatorios ---------- */
+let RP="d30",REL=null,RELK=0;
+const RPER={hoje:"Hoje",d7:"7 dias",d30:"30 dias",mes:"Este mês",ant:"Mês passado",ano:"Este ano"};
+const PAGO=["pago","separando","enviado","entregue"];
+function relRange(k){const n=new Date(),d0=new Date(n.getFullYear(),n.getMonth(),n.getDate());let a,b=null;
+  if(k==="hoje")a=d0;else if(k==="d7"||k==="d30"){a=new Date(d0);a.setDate(a.getDate()-(+k.slice(1)-1))}
+  else if(k==="mes")a=new Date(n.getFullYear(),n.getMonth(),1);
+  else if(k==="ant"){a=new Date(n.getFullYear(),n.getMonth()-1,1);b=new Date(n.getFullYear(),n.getMonth(),1)}
+  else a=new Date(n.getFullYear(),0,1);
+  return[a,b||new Date(d0.getTime()+864e5)]}
+async function vRel(){
+  const k=++RELK;
+  $("#view").innerHTML=`<div class="chips">${Object.entries(RPER).map(([x,l])=>`<button class="chip" data-a="rper" data-id="${x}" aria-pressed="${RP===x}">${l}</button>`).join("")}</div><div id="rb"><p class="empty">Carregando…</p></div>`;
+  const[a,b]=relRange(RP);let rows=[];
+  try{for(let off=0;off<10000;off+=1000){
+      const r=await api(`pedidos?select=codigo,criado_em,status,tipo,cidade,subtotal,frete,total,pedido_itens(nome,cor,tamanho,quantidade,preco_unit)&criado_em=gte.${a.toISOString()}&criado_em=lt.${b.toISOString()}&order=criado_em.asc&limit=1000&offset=${off}`);
+      rows=rows.concat(r);if(r.length<1000)break}}
+  catch(e){if(k===RELK&&tab==="relatorios")$("#rb").innerHTML=`<p class="empty">Não foi possível carregar: ${esc(e.message)}</p>`;return}
+  if(k!==RELK||tab!=="relatorios")return;
+  REL={rows,a,b};drawRel()}
+function relChart(rows,mensal){
+  const W=640,H=170,pad=14,m=Math.max(...rows.map(r=>r.v),1),bw=(W-pad*2)/rows.length,step=Math.ceil(rows.length/10);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vendas por ${mensal?"mês":"dia"}" style="width:100%;height:auto;display:block">${rows.map((r,i)=>{const h=Math.round((H-42)*r.v/m),x=pad+i*bw;
+    return `<g><title>${esc(r.l)}: ${R(r.v)}</title><rect x="${(x+bw*.14).toFixed(1)}" y="${H-24-h}" width="${(bw*.72).toFixed(1)}" height="${r.v?Math.max(h,2):0}" rx="3" style="fill:var(--ink)" opacity=".85"/>${i%step===0?`<text x="${(x+bw/2).toFixed(1)}" y="${H-8}" font-size="10" text-anchor="middle" style="fill:var(--muted)">${esc(r.s)}</text>`:""}</g>`}).join("")}</svg>`}
+function drawRel(){
+  const{rows,a,b}=REL,ok=rows.filter(p=>p.status!=="cancelado"),canc=rows.length-ok.length,sum=l=>l.reduce((n,p)=>n+Number(p.total||0),0);
+  const fat=sum(ok),pago=sum(ok.filter(p=>PAGO.includes(p.status))),apag=sum(ok.filter(p=>p.status==="recebido")),qtd=ok.reduce((n,p)=>n+pecas(p),0);
+  const st=(v,l,k)=>`<div class="stat ${k||""}"><b>${v}</b><span>${l}</span></div>`;
+  // vendas por dia / mes
+  const dias=Math.round((b-a)/864e5),mensal=dias>62,mp=new Map();
+  if(mensal){for(let d=new Date(a.getFullYear(),a.getMonth(),1);d<b;d=new Date(d.getFullYear(),d.getMonth()+1,1))mp.set(d.getFullYear()+"-"+d.getMonth(),{l:d.toLocaleDateString("pt-BR",{month:"long",year:"numeric"}),s:d.toLocaleDateString("pt-BR",{month:"short"}),v:0})}
+  else{for(let d=new Date(a);d<b;d.setDate(d.getDate()+1))mp.set(d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate(),{l:d.toLocaleDateString("pt-BR"),s:String(d.getDate()),v:0})}
+  ok.forEach(p=>{const d=new Date(p.criado_em),o=mp.get(mensal?d.getFullYear()+"-"+d.getMonth():d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate());if(o)o.v+=Number(p.total||0)});
+  // produtos e categorias
+  const pm=new Map(),cm=new Map(),catDe=n=>{const x=PR.find(p=>p.nome===n);return x?x.categoria:"Outras"};
+  ok.forEach(p=>p.pedido_itens.forEach(i=>{const v=i.preco_unit*i.quantidade,o=pm.get(i.nome)||{n:i.nome,q:0,v:0};o.q+=i.quantidade;o.v+=v;pm.set(i.nome,o);
+    const c=catDe(i.nome),y=cm.get(c)||{n:c,q:0,v:0};y.q+=i.quantidade;y.v+=v;cm.set(c,y)}));
+  const top=[...pm.values()].sort((x,y)=>y.v-x.v).slice(0,10),cats=[...cm.values()].sort((x,y)=>y.v-x.v).slice(0,10),cmax=Math.max(...cats.map(c=>c.v),1);
+  // entrega
+  const tm=new Map(),ci=new Map();ok.forEach(p=>{const t=tm.get(p.tipo)||{q:0,v:0};t.q++;t.v+=Number(p.total||0);tm.set(p.tipo,t);if(p.tipo!=="retirada"&&p.cidade){const c=ci.get(p.cidade)||{q:0,v:0};c.q++;c.v+=Number(p.total||0);ci.set(p.cidade,c)}});
+  const baixo=PR.filter(p=>p.ativo&&stock(p)<=3).sort((x,y)=>stock(x)-stock(y)).slice(0,15);
+  const tb=(l,f)=>l.length?`<table>${l.map(f).join("")}</table>`:`<p class="sub">Sem dados neste período.</p>`;
+  $("#rb").innerHTML=`<p class="sub" style="margin-top:6px">${a.toLocaleDateString("pt-BR")} a ${new Date(b-864e5).toLocaleDateString("pt-BR")} · pedidos cancelados não entram nos valores.</p>
+  <div class="stats">${st(R(fat),"Vendas","hot")}${st(ok.length,"Pedidos")}${st(ok.length?R(fat/ok.length):"R$ 0,00","Ticket médio")}${st(qtd,"Peças vendidas")}</div>
+  <div class="stats" style="margin-top:12px">${st(R(pago),"Pagas (confirmadas)")}${st(R(apag),"Aguardando pagamento")}${st(canc,"Cancelados")}${st(ok.length?(qtd/ok.length).toFixed(1).replace(".",","):"0","Peças por pedido")}</div>
+  <div class="card rel-sec"><h2>Vendas por ${mensal?"mês":"dia"}</h2>${ok.length?relChart([...mp.values()],mensal):`<p class="sub">Nenhuma venda neste período.</p>`}</div>
+  <div class="rel-two"><div class="card"><h2>Mais vendidos</h2><p class="sub">Por valor vendido</p>${tb(top,x=>`<tr><td>${esc(x.n)}</td><td>${x.q}x</td><td>${R(x.v)}</td></tr>`)}</div>
+  <div class="card"><h2>Por categoria</h2><p class="sub">Por valor vendido</p>${tb(cats,x=>`<tr><td>${esc(x.n)}<div class="rbar" style="width:${Math.max(4,Math.round(x.v/cmax*100))}%"></div></td><td>${x.q}x</td><td>${R(x.v)}</td></tr>`)}</div>
+  <div class="card"><h2>Como recebem</h2>${tb([...tm.entries()],([t,x])=>`<tr><td>${esc(TIPO[t]||t)}</td><td>${x.q}</td><td>${R(x.v)}</td></tr>`)}</div>
+  <div class="card"><h2>Cidades (entrega)</h2>${tb([...ci.entries()].sort((x,y)=>y[1].q-x[1].q).slice(0,8),([c,x])=>`<tr><td>${esc(c)}</td><td>${x.q}</td><td>${R(x.v)}</td></tr>`)}</div></div>
+  <div class="card"><h2>Hora de repor</h2><p class="sub">Produtos visíveis com 3 ou menos peças no estoque</p>${tb(baixo,p=>`<tr><td>${esc(p.nome)}</td><td>${stock(p)||"<span style='color:var(--bad)'>0</span>"}</td><td></td></tr>`)}</div>
+  <div class="acts"><button class="btn alt" data-a="rcsv">Baixar planilha (CSV) deste período</button></div>`}
+function relCsv(){if(!REL)return;const q=v=>`"${String(v??"").replace(/"/g,'""')}"`,L=[["Pedido","Data","Status","Recebimento","Cidade","Produto","Cor/Tamanho","Qtd","Preço unit.","Frete","Total do pedido"].map(q).join(";")];
+  REL.rows.forEach(p=>p.pedido_itens.forEach((i,k)=>L.push([p.codigo,new Date(p.criado_em).toLocaleString("pt-BR"),ST[p.status]||p.status,TIPO[p.tipo]||p.tipo,p.cidade||"",i.nome,[i.cor,i.tamanho].filter(x=>x&&x!=="Único").join(" · "),i.quantidade,String(i.preco_unit).replace(".",","),k?"":String(p.frete??"").replace(".",","),k?"":String(p.total).replace(".",",")].map(q).join(";"))));
+  const u=URL.createObjectURL(new Blob(["\ufeff"+L.join("\r\n")],{type:"text/csv;charset=utf-8"})),l=document.createElement("a");l.href=u;l.download=`vendas-${RP}.csv`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 /* ---------- eventos ---------- */
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b){if(e.target.id==="ov")closeM();return}
@@ -515,6 +619,9 @@ document.addEventListener("click",e=>{
   else if(a==="ped")openPed(id);
   else if(a==="st")setSt(id,b.dataset.s);
   else if(a==="x")closeM();
+  else if(a==="etq")imprimir([id],"etq");else if(a==="sep")imprimir([id],"sep");else if(a==="cpd")copiarEnvio(id);else if(a==="etqlote")etqLote();
+  else if(a==="plink")copiarLink(id);
+  else if(a==="rper"){RP=id;vRel()}else if(a==="rcsv")relCsv();
   else if(a==="novo")edit(null);
   else if(a==="edit")edit(id);
   else if(a==="dup")dup(id);
