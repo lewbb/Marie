@@ -260,10 +260,21 @@ function drawProd(){
   $("#pgrid").innerHTML=l.length?l.map(p=>`<div class="card prod ${p.ativo?"":"off"}">${p.fotos[0]?`<img src="${esc(p.fotos[0])}" alt="" loading="lazy">`:`<div class="noimg">sem foto</div>`}<div class="b"><b>${esc(p.nome)}</b><p>${p.preco_promocional!=null?R(p.preco_promocional)+" (de "+R(p.preco)+")":R(p.preco)}<br>${stock(p)?stock(p)+" em estoque"+(stock(p)<=3?" <span style='color:var(--bad)'>· acabando</span>":""):"<span style='color:var(--bad)'>Esgotado</span>"} · ${p.ativo?"Visível":"Oculto"}</p>
   <div class="ac"><button class="btn sm" data-a="edit" data-id="${p.id}">Editar</button><button class="btn alt sm" data-a="dup" data-id="${p.id}">Duplicar</button><button class="btn alt sm" data-a="plink" data-id="${p.id}">Copiar link</button><button class="btn alt sm" data-a="del" data-id="${p.id}">Excluir</button></div></div></div>`).join(""):`<p class="empty" style="grid-column:1/-1">Nenhum produto. Toque em "+ Novo".</p>`;
 }
+/* scanner de tom: o botão grava uma marca invisível no fim da descrição (a loja esconde) */
+const SC_RE=/\s*#(scanner|semscanner|base|corretivo|contorno|p[oó])(?![A-Za-zÀ-ÿ0-9_])/ig;
+const scPad=c=>c==="Corretivo"?"corretivo":c==="Contorno"?"contorno":"base";
+function scLer(nome,desc,cat){const m=/#(scanner|semscanner|base|corretivo|contorno|p[oó])(?![A-Za-zÀ-ÿ0-9_])/i.exec((nome||"")+" "+(desc||"")),t=m?m[1].toLowerCase().replace("ó","o"):"",auto=cat==="Base"||cat==="Corretivo";
+  if(t==="semscanner")return{on:false,tipo:scPad(cat)};
+  if(t)return{on:true,tipo:t==="corretivo"?"corretivo":t==="contorno"?"contorno":"base"};
+  return{on:auto,tipo:scPad(cat)}}
+function scMarca(e){const auto=e.categoria==="Base"||e.categoria==="Corretivo";
+  if(e.scOn)return auto&&e.scTipo===scPad(e.categoria)?"":" #"+(e.scTipo==="base"?"scanner":e.scTipo);
+  return auto?" #semscanner":""}
 function mkE(p){
+  const _s=p?scLer(p.nome,p.descricao,p.categoria):{on:false,tipo:"base"};
   const cores=[];
   (p?p.variacoes:[]).forEach(v=>{let c=cores.find(x=>x.nome===v.cor);if(!c)cores.push(c={nome:v.cor,hex:v.cor_hex,est:{}});c.est[v.tamanho]=String(v.estoque)});
-  return{id:p?p.id:null,nome:p?p.nome:"",categoria:p?p.categoria:"Conjuntos",sugestoes:p?[...(p.sugestoes||[])]:[],preco:p?String(p.preco):"",promo:p&&p.preco_promocional!=null?String(p.preco_promocional):"",novo:p?p.novo:true,ativo:p?p.ativo:true,descricao:p?p.descricao||"":"",tecido:p?p.tecido||"":"",cuidados:p?p.cuidados||"":"",fotos:p?[...p.fotos]:[],cores,orig:p?p.variacoes:[]};
+  return{id:p?p.id:null,nome:p?p.nome.replace(SC_RE,"").trim():"",categoria:p?p.categoria:"Conjuntos",sugestoes:p?[...(p.sugestoes||[])]:[],preco:p?String(p.preco):"",promo:p&&p.preco_promocional!=null?String(p.preco_promocional):"",novo:p?p.novo:true,ativo:p?p.ativo:true,descricao:p?(p.descricao||"").replace(SC_RE,"").trim():"",scOn:_s.on,scTipo:_s.tipo,tecido:p?p.tecido||"":"",cuidados:p?p.cuidados||"":"",fotos:p?[...p.fotos]:[],cores,orig:p?p.variacoes:[]};
 }
 function edit(id){E=mkE(id?PR.find(p=>p.id===id):null);drawEd()}
 function sync(){
@@ -280,18 +291,73 @@ function drawEd(){
   <label>Preço (R$)<input data-f="preco" inputmode="decimal" value="${esc(e.preco)}"></label>
   <label>Promoção (R$)<input data-f="promo" inputmode="decimal" value="${esc(e.promo)}" placeholder="opcional"></label></div>
   <div class="checks"><label><input type="checkbox" data-f="novo" ${e.novo?"checked":""}> Novidade</label><label><input type="checkbox" data-f="ativo" ${e.ativo?"checked":""}> Visível na loja</label></div>
-  <label>Descrição<textarea data-f="descricao">${esc(e.descricao)}</textarea></label>
+  <label>Descrição<textarea data-f="descricao">${esc(e.descricao)}</textarea></label><div class="checks" style="margin-top:8px"><label><input type="checkbox" data-f="scOn" ${e.scOn?"checked":""}> Usar no scanner de tom de pele</label></div>
+  <label>Como o scanner usa este produto<select data-f="scTipo">${[["base","Base ou pó (cor igual à pele)"],["corretivo","Corretivo (um pouco mais claro)"],["contorno","Contorno (um pouco mais escuro)"]].map(([v,t])=>`<option value="${v}" ${e.scTipo===v?"selected":""}>${t}</option>`).join("")}</select></label>
+  <p class="sub">Marque para este produto aparecer quando a cliente escanear o rosto. Bases e corretivos já vêm marcados. Depois escolha a cor de cada tom abaixo.</p>
   <div class="row"><label>Tecido<input data-f="tecido" value="${esc(e.tecido)}"></label><label>Cuidados<input data-f="cuidados" value="${esc(e.cuidados)}"></label></div>
   <label>Fotos (a primeira é a capa)</label>
   <div class="ph">${e.fotos.map((f,i)=>`<div class="th ${i?"":"c"}"><img src="${esc(f)}" alt=""><select data-fc="${i}" aria-label="Cor desta foto" style="width:74px;font-size:.68rem;padding:3px 2px;margin-top:3px"><option value="">Todas</option>${e.cores.filter(c=>c.nome.trim()).map(c=>`<option value="${esc(c.nome.trim())}" ${f.endsWith("#cor="+encodeURIComponent(c.nome.trim()))?"selected":""}>${esc(c.nome.trim())}</option>`).join("")}</select><button data-a="rmf" data-id="${i}" aria-label="Remover">×</button>${i?`<em data-a="capa" data-id="${i}" style="cursor:pointer">capa</em>`:""}</div>`).join("")}
   <label class="btn alt sm" style="margin:0;align-self:center;cursor:pointer">+ Foto<input id="up" type="file" accept="image/*" multiple hidden></label></div>
   <label>Cores ou tons e estoque</label><p class="sub">Deixe em branco os tamanhos que não existem. Use 0 para esgotado.</p>
-  ${e.cores.map((c,ci)=>`<div class="cor"><div class="top"><input data-cn value="${esc(c.nome)}" placeholder="Nome do tom ou cor (ex.: Cor 03)">${(c.hex||"#f3b1cd").split(",").map(h=>`<input type="color" data-ch value="${esc(h)}">`).join("")}${(c.hex||"").split(",").length<3?`<button data-a="addch" data-id="${ci}" class="btn alt sm" style="flex:none" title="Conjunto com mais de uma cor">+ cor</button>`:""}${(c.hex||"").split(",").length>1?`<button data-a="rmch" data-id="${ci}" class="btn alt sm" style="flex:none" title="Tirar última cor">−</button>`:""}<button data-a="rmc" data-id="${ci}" style="font-size:1.4rem;color:var(--bad)" aria-label="Remover cor">×</button></div>
+  ${e.cores.map((c,ci)=>`<div class="cor"><div class="top"><input data-cn value="${esc(c.nome)}" placeholder="Nome do tom ou cor (ex.: Cor 03)">${(c.hex||"#f3b1cd").split(",").map(h=>`<input type="color" data-ch value="${esc(h)}">`).join("")}${(c.hex||"").split(",").length<3?`<button data-a="addch" data-id="${ci}" class="btn alt sm" style="flex:none" title="Conjunto com mais de uma cor">+ cor</button>`:""}${(c.hex||"").split(",").length>1?`<button data-a="rmch" data-id="${ci}" class="btn alt sm" style="flex:none" title="Tirar última cor">−</button>`:""}<button data-a="pick" data-id="${ci}" class="btn alt sm" style="flex:none" title="Pegar a cor pela foto da amostra">📷</button><button data-a="rmc" data-id="${ci}" style="font-size:1.4rem;color:var(--bad)" aria-label="Remover cor">×</button></div>
   <div class="sz">${TM.map(t=>`<div><span>${esc(t.tamanho)}</span><input data-t="${esc(t.tamanho)}" inputmode="numeric" value="${esc(c.est[t.tamanho]??"")}"></div>`).join("")}</div></div>`).join("")}
-  <button class="btn alt sm" style="margin-top:10px" data-a="addc">+ Adicionar cor</button>
+  <button class="btn alt sm" style="margin-top:10px" data-a="addc">+ Adicionar cor</button> <button class="btn alt sm" style="margin-top:10px" data-a="fill" title="Escolha a cor do tom mais claro e do mais escuro; o sistema calcula os do meio pelo número">Preencher tons do meio</button>
   <label>Venda adicional: sugerir junto com esta peça</label><p class="sub">Aparece em "Combina com esta peça" e na sacola da cliente. Se ficar vazio, o site sugere peças de outras categorias.</p>
   <div class="sugs">${PR.filter(x=>x.id!==e.id).map(x=>`<label class="sg"><input type="checkbox" data-sug="${x.id}" ${e.sugestoes.includes(x.id)?"checked":""}> ${esc(x.nome)}</label>`).join("")||`<p class="sub" style="padding:6px 0">Cadastre mais peças para poder sugerir.</p>`}</div>
   <div class="acts"><button class="btn" id="sv" data-a="salvar">Salvar produto</button></div></div>`);
+}
+
+/* ---------- cores pelo número do tom e pela foto ---------- */
+const hex2=h=>{h=String(h||"").split(",")[0].replace("#","");return h.length===6?[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)):null};
+const rgb2hex=c=>"#"+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("");
+const tomNum=n=>{const m=String(n).match(/\d+(?:[.,]\d+)?/);return m?parseFloat(m[0].replace(",",".")):null};
+const SEMCOR=["","#cccccc","#f3b1cd"];
+function fillTons(){
+  sync();
+  const it=E.cores.map((c,i)=>({i,n:tomNum(c.nome),set:!SEMCOR.includes((c.hex||"").split(",")[0].toLowerCase()),c:hex2(c.hex)})).filter(x=>x.n!=null);
+  if(it.length<3)return toast("Precisa de pelo menos 3 tons com número no nome (ex.: Tom 10).");
+  const an=it.filter(x=>x.set&&x.c).sort((a,b)=>a.n-b.n);
+  if(an.length<2)return toast("Primeiro escolha a cor de pelo menos 2 tons (o mais claro e o mais escuro).");
+  let n=0;
+  it.forEach(x=>{if(x.set&&x.c)return;let c;
+    if(x.n<=an[0].n)c=an[0].c;else if(x.n>=an[an.length-1].n)c=an[an.length-1].c;
+    else for(let j=0;j<an.length-1;j++)if(x.n>=an[j].n&&x.n<=an[j+1].n){const t=(x.n-an[j].n)/(an[j+1].n-an[j].n);c=[0,1,2].map(k=>an[j].c[k]+(an[j+1].c[k]-an[j].c[k])*t);break}
+    if(c){E.cores[x.i].hex=rgb2hex(c);n++}});
+  drawEd();toast(n+" tons preenchidos. Confira e ajuste se precisar.");
+}
+const PK={img:null,mode:"s",wb:null,pt:null,rgb:null,ci:0};
+function pickOpen(ci){
+  let d=document.getElementById("pkd");
+  if(!d){d=document.createElement("dialog");d.id="pkd";d.style.cssText="border:0;border-radius:14px;padding:16px;max-width:460px;width:94%;max-height:92vh;overflow:auto";document.body.appendChild(d)}
+  Object.assign(PK,{img:null,mode:"s",wb:null,pt:null,rgb:null,ci});
+  d.innerHTML=`<h3 style="margin:0 0 6px">Pegar cor pela foto</h3><p class="sub">Fotografe a amostra do produto (no braço ou num papel branco), de dia, sem flash. Se tiver um papel branco na foto, toque nele primeiro para corrigir a luz. Depois toque na amostra.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><label class="btn" style="cursor:pointer">Tirar foto<input id="pkf1" type="file" accept="image/*" capture="environment" hidden></label><label class="btn alt" style="cursor:pointer">Galeria<input id="pkf2" type="file" accept="image/*" hidden></label><button class="btn alt" id="pkx" type="button">Fechar</button></div>
+  <div id="pkb"></div>`;
+  d.querySelector("#pkx").onclick=()=>d.close();
+  d.querySelector("#pkf1").onchange=d.querySelector("#pkf2").onchange=function(){pickLoad(this.files[0])};
+  d.showModal();
+}
+function pickPatch(cv,x,y){const r=7,x0=Math.max(0,Math.round(x)-r),y0=Math.max(0,Math.round(y)-r),w=Math.min(cv.width-x0,2*r+1),h=Math.min(cv.height-y0,2*r+1),d=cv.getContext("2d").getImageData(x0,y0,w,h).data,c=[[],[],[]];
+  for(let i=0;i<d.length;i+=4){c[0].push(d[i]);c[1].push(d[i+1]);c[2].push(d[i+2])}
+  return c.map(a=>{a.sort((p,q)=>p-q);return a[a.length>>1]})}
+function pickLoad(f){
+  if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
+  im.onload=()=>{URL.revokeObjectURL(u);PK.img=im;PK.wb=null;PK.pt=null;PK.rgb=null;PK.mode="s";pickDraw()};
+  im.onerror=()=>toast("Não consegui abrir essa foto.");im.src=u;
+}
+function pickDraw(){
+  const W=Math.min(640,PK.img.naturalWidth),H=Math.round(PK.img.naturalHeight*W/PK.img.naturalWidth),b=document.getElementById("pkb");
+  b.innerHTML=`<div style="display:flex;gap:8px;margin-bottom:8px"><button class="btn ${PK.mode==="w"?"":"alt"} sm" id="pkw" type="button">1. Tocar no papel branco ${PK.wb?"✓":"(opcional)"}</button><button class="btn ${PK.mode==="s"?"":"alt"} sm" id="pks" type="button">2. Tocar na amostra</button></div>
+  <canvas id="pkc" width="${W}" height="${H}" style="width:100%;height:auto;border-radius:10px;touch-action:manipulation;display:block"></canvas><div id="pkr" style="display:flex;gap:12px;align-items:center;margin-top:10px"></div>`;
+  const cv=b.querySelector("#pkc"),ctx=cv.getContext("2d");ctx.drawImage(PK.img,0,0,W,H);
+  if(PK.pt){ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=4;ctx.beginPath();ctx.arc(PK.pt[0],PK.pt[1],10,0,7);ctx.stroke()}
+  b.querySelector("#pkw").onclick=()=>{PK.mode="w";pickDraw()};b.querySelector("#pks").onclick=()=>{PK.mode="s";pickDraw()};
+  cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height,p=pickPatch(cv,x,y);
+    if(PK.mode==="w"){PK.wb=p;PK.mode="s";if(PK.rgb)PK.rgb=null;PK.pt=null;pickDraw();toast("Luz corrigida. Agora toque na amostra.");return}
+    PK.pt=[x,y];const c=PK.wb?p.map((v,i)=>Math.min(255,v*255/Math.max(1,PK.wb[i]))):p;PK.rgb=c.map(Math.round);pickDraw()};
+  const r=b.querySelector("#pkr");
+  if(PK.rgb){const h=rgb2hex(PK.rgb);r.innerHTML=`<i style="width:48px;height:48px;border-radius:50%;background:${h};box-shadow:0 0 0 2px #0002;flex:none"></i><b>${h}</b><button class="btn" id="pku" type="button" style="margin-left:auto">Usar esta cor</button>`;
+    r.querySelector("#pku").onclick=()=>{const inp=document.querySelectorAll("#ed .cor")[PK.ci]?.querySelector("[data-ch]");if(inp){inp.value=h;sync()}document.getElementById("pkd").close();toast("Cor aplicada. Confira e salve o produto.")}}
 }
 async function addFotos(files){
   sync();toast("Enviando foto…");
@@ -310,7 +376,7 @@ async function salvar(){
   for(const c of e.cores){const n=c.nome.trim();if(!n)continue;if(seen.has(n.toLowerCase()))return toast("A cor "+n+" está repetida.");seen.add(n.toLowerCase());
     for(const t of TM){const v=(c.est[t.tamanho]??"").toString().trim();if(v==="")continue;const q=parseInt(v,10);if(isNaN(q)||q<0)return toast("Estoque inválido em "+n+" "+t.tamanho+".");want.push({cor:n,cor_hex:c.hex,tamanho:t.tamanho,estoque:q})}}
   const b=$("#sv");b.disabled=true;
-  const body={nome:e.nome.trim(),categoria:e.categoria,preco,preco_promocional:promo,novo:e.novo,ativo:e.ativo,descricao:e.descricao.trim()||null,tecido:e.tecido.trim()||null,cuidados:e.cuidados.trim()||null,fotos:e.fotos,sugestoes:e.sugestoes};
+  const body={nome:e.nome.trim(),categoria:e.categoria,preco,preco_promocional:promo,novo:e.novo,ativo:e.ativo,descricao:(e.descricao.trim()+scMarca(e)).trim()||null,tecido:e.tecido.trim()||null,cuidados:e.cuidados.trim()||null,fotos:e.fotos,sugestoes:e.sugestoes};
   try{
     let pid=e.id;
     if(pid)await api(`produtos?id=eq.${pid}`,{method:"PATCH",body});else pid=(await api("produtos",{method:"POST",body,prefer:"return=representation"}))[0].id;
@@ -555,7 +621,7 @@ function imprimir(ids,modo){
   .nf{page-break-after:always;font-size:13px}.nf:last-child{page-break-after:auto}.nh{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}.ln{font-size:22px;font-weight:700}.nt{text-align:right;font-size:13px}
   .bx{border:1.5px solid #000;padding:7px 9px;margin-bottom:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.it,.tt{width:100%;border-collapse:collapse;margin-bottom:8px}.it th{background:#eee;border:1px solid #000;padding:5px;font-size:11px;text-align:left}.it td{border:1px solid #000;padding:5px;vertical-align:top}.c{text-align:center}.tt{width:55%;margin-left:auto}.tt td{border:1px solid #000;padding:5px}.tt .g td{font-weight:700;font-size:15px;background:#eee}
   .decl{margin-top:14px;font-size:12px}.ass{display:flex;justify-content:space-between;margin-top:34px;font-size:12px}.av{margin-top:18px;text-align:center;font-size:11px;color:#555}
-  </style></head><body>${L.map({etq:etqHTML,sep:sepHTML,nota:notaHTML}[modo]).join("")}</body></html>`);
+  <\/style><\/head><body>${L.map({etq:etqHTML,sep:sepHTML,nota:notaHTML}[modo]).join("")}<\/body><\/html>`);
   w.document.close();setTimeout(()=>{w.focus();w.print()},400)}
 function etqLote(){const ids=P.filter(p=>["pago","separando"].includes(p.status)&&p.tipo!=="retirada").map(p=>p.id);
   if(!ids.length)return toast("Não há pedidos pagos ou em separação para enviar.");imprimir(ids,"etq")}
@@ -586,7 +652,7 @@ async function vRel(){
 function relChart(rows,mensal){
   const W=640,H=170,pad=14,m=Math.max(...rows.map(r=>r.v),1),bw=(W-pad*2)/rows.length,step=Math.ceil(rows.length/10);
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vendas por ${mensal?"mês":"dia"}" style="width:100%;height:auto;display:block">${rows.map((r,i)=>{const h=Math.round((H-42)*r.v/m),x=pad+i*bw;
-    return `<g><title>${esc(r.l)}: ${R(r.v)}</title><rect x="${(x+bw*.14).toFixed(1)}" y="${H-24-h}" width="${(bw*.72).toFixed(1)}" height="${r.v?Math.max(h,2):0}" rx="3" style="fill:var(--ink)" opacity=".85"/>${i%step===0?`<text x="${(x+bw/2).toFixed(1)}" y="${H-8}" font-size="10" text-anchor="middle" style="fill:var(--muted)">${esc(r.s)}</text>`:""}</g>`}).join("")}</svg>`}
+    return `<g><title>${esc(r.l)}: ${R(r.v)}</title><rect x="${(x+bw*.14).toFixed(1)}" y="${H-24-h}" width="${(bw*.72).toFixed(1)}" height="${r.v?Math.max(h,2):0}" rx="3" style="fill:var(--ink)" opacity=".85"/>${i%step===0?'<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-8)+'" font-size="10" text-anchor="middle" style="fill:var(--muted)">'+esc(r.s)+'</text>':""}</g>`}).join("")}</svg>`}
 function drawRel(){
   const{rows,a,b}=REL,ok=rows.filter(p=>p.status!=="cancelado"),canc=rows.length-ok.length,sum=l=>l.reduce((n,p)=>n+Number(p.total||0),0);
   const fat=sum(ok),pago=sum(ok.filter(p=>PAGO.includes(p.status))),apag=sum(ok.filter(p=>p.status==="recebido")),qtd=ok.reduce((n,p)=>n+pecas(p),0);
@@ -643,6 +709,8 @@ document.addEventListener("click",e=>{
   else if(a==="rmf"){sync();E.fotos.splice(+id,1);drawEd()}
   else if(a==="capa"){sync();const[f]=E.fotos.splice(+id,1);E.fotos.unshift(f);drawEd()}
   else if(a==="rmc"){sync();E.cores.splice(+id,1);drawEd()}
+  else if(a==="pick")pickOpen(+id);
+  else if(a==="fill")fillTons();
   else if(a==="addc"){sync();E.cores.push({nome:"",hex:"#f3b1cd",est:{}});drawEd()}
   else if(a==="salvar")salvar();
   else if(a==="ssave")ssave();

@@ -519,7 +519,7 @@ function produtos(){
    var vars=(r.variacoes||[]).filter(function(v){return v.estoque>0}).map(function(v){return {id:v.id,cor:v.cor,hex:hexOk(v.cor_hex),n:[v.cor,v.tamanho].filter(function(x){return x&&x!=="Único"}).join(" · "),s:v.estoque}});
    if(!vars.length)return; /* esgotado: não aparece */
    var promo=r.preco_promocional!=null;
-   L.push({novo:!!r.novo&&(Date.now()-new Date(r.criado_em))<2592e6,ult:vars.reduce(function(a,v){return a+v.s},0)<=3,id:r.id,cat:r.categoria,nome:r.nome,preco:+(promo?r.preco_promocional:r.preco),old:promo?+r.preco:0,vars:vars,img:((r.fotos||[])[0]||"").replace(/#cor=.*$/,""),fotos:fotosOf(r.fotos),descricao:r.descricao,tecido:r.tecido,cuidados:r.cuidados,sugestoes:r.sugestoes||[]})});
+   L.push({novo:!!r.novo&&(Date.now()-new Date(r.criado_em))<2592e6,ult:vars.reduce(function(a,v){return a+v.s},0)<=3,id:r.id,cat:r.categoria,nome:scClean(r.nome),scan:scTag(r.nome+" "+(r.descricao||"")),preco:+(promo?r.preco_promocional:r.preco),old:promo?+r.preco:0,vars:vars,img:((r.fotos||[])[0]||"").replace(/#cor=.*$/,""),fotos:fotosOf(r.fotos),descricao:scClean(r.descricao),tecido:r.tecido,cuidados:r.cuidados,sugestoes:r.sugestoes||[]})});
   LOADING=false;PRODUTOS=L;ONLINE=true;$("trkb").style.display="";
   Object.keys(cart).forEach(function(k){var q=k.split(":"),p=byId(q[0]),v=p&&p.vars[q[1]||0];if(!v)delete cart[k];else if(cart[k]>v.s)cart[k]=v.s});
   $("send").textContent="Finalizar pedido";$("note").textContent="Depois de finalizar, você recebe o código do pedido e as instruções de pagamento.";
@@ -607,19 +607,36 @@ function scPatch(cv,x,y){var r=7,x0=Math.max(0,Math.round(x)-r),y0=Math.max(0,Ma
  return c.map(function(a){a.sort(function(p,q){return p-q});return a[a.length>>1]})}
 function scInfo(rgb){var lab=rgb2lab(rgb[0],rgb[1],rgb[2]),L=lab[0],h=Math.atan2(lab[2],lab[1])*180/Math.PI;
  return {lab:lab,prof:L>=72?"Pele muito clara":L>=64?"Pele clara":L>=55?"Pele média":L>=45?"Pele morena":"Pele escura",sub:h>=62?"quente (dourado)":(h<=52?"frio (rosado)":"neutro")}}
-function scMatch(lab,cat,alvo,n){var best={};
- PRODUTOS.forEach(function(p){if(p.cat!==cat)return;p.vars.forEach(function(v,i){var hx=v.hex;if(!hx||hx.toLowerCase()==="#cccccc")return;
-  var l=rgb2lab.apply(null,hex2rgb(hx)),dL=l[0]-(lab[0]+alvo),da=l[1]-lab[1],db=l[2]-lab[2],de=Math.sqrt(dL*dL*.7+da*da+db*db);
-  if(isNaN(de))return;if(!best[p.id]||de<best[p.id].de)best[p.id]={p:p,i:i,v:v,de:de}})});
+/* palavra-chave na descrição ou no nome: #scanner, #base, #corretivo, #contorno, #po (some do site) */
+var SC_RE=/\s*#(scanner|semscanner|base|corretivo|contorno|p[oó])(?![A-Za-zÀ-ÿ0-9_])/ig;
+function scTag(t){var m=/#(scanner|semscanner|base|corretivo|contorno|p[oó])(?![A-Za-zÀ-ÿ0-9_])/i.exec(t||"");return m?m[1].toLowerCase().replace("ó","o"):""}
+function scClean(t){return t==null?t:String(t).replace(SC_RE,"").trim()}
+function scModo(p){var t=p.scan;if(t==="semscanner")return "";if(t)return t==="corretivo"?"corretivo":(t==="contorno"?"contorno":"base");return p.cat==="Base"?"base":(p.cat==="Corretivo"?"corretivo":"")}
+function scNum(v){var m=String(v.cor||v.n||"").match(/\d+(?:[.,]\d+)?/);return m?parseFloat(m[0].replace(",",".")):null}
+/* cor de cada variação: a cadastrada, ou estimada entre os tons já cadastrados do mesmo produto, pelo número (tom menor = mais claro) */
+function scLabs(p){if(p._sl)return p._sl;var an=[],seen={};
+ var out=p.vars.map(function(v){var hx=v.hex;if(!hx||hx.toLowerCase()==="#cccccc")return null;var c=hex2rgb(hx);if(isNaN(c[0]+c[1]+c[2]))return null;
+  var n=scNum(v);if(n!=null&&!seen[n]){seen[n]=1;an.push({n:n,c:c})}
+  return {l:rgb2lab(c[0],c[1],c[2]),bg:dotBg(hx),est:false}});
+ an.sort(function(x,y){return x.n-y.n});
+ if(an.length>=2)p.vars.forEach(function(v,i){if(out[i])return;var n=scNum(v);if(n==null)return;var c;
+  if(n<=an[0].n)c=an[0].c;else if(n>=an[an.length-1].n)c=an[an.length-1].c;
+  else for(var j=0;j<an.length-1;j++)if(n>=an[j].n&&n<=an[j+1].n){var t=(n-an[j].n)/(an[j+1].n-an[j].n);c=[0,1,2].map(function(k){return Math.round(an[j].c[k]+(an[j+1].c[k]-an[j].c[k])*t)});break}
+  if(c)out[i]={l:rgb2lab(c[0],c[1],c[2]),bg:"rgb("+c.join(",")+")",est:true}});
+ return p._sl=out}
+function scMatch(lab,modo,alvo,n){var best={};
+ PRODUTOS.forEach(function(p){if(scModo(p)!==modo)return;var ls=scLabs(p);p.vars.forEach(function(v,i){var o=ls[i];if(!o)return;
+  var l=o.l,dL=l[0]-(lab[0]+alvo),da=l[1]-lab[1],db=l[2]-lab[2],de=Math.sqrt(dL*dL*.7+da*da+db*db);
+  if(isNaN(de))return;if(!best[p.id]||de<best[p.id].de)best[p.id]={p:p,i:i,v:v,de:de,bg:o.bg,est:o.est}})});
  return Object.keys(best).map(function(k){return best[k]}).filter(function(m){return m.de<=20}).sort(function(a,b){return a.de-b.de}).slice(0,n)}
 function scList(t,ms){return ms.length?'<h4>'+t+'</h4>'+ms.map(function(m){var tag=m.de<6?"Muito próximo":(m.de<12?"Próximo":"Aproximado");
- return '<div class="scm"><i style="background:'+dotBg(m.v.hex)+'"></i><div><b>'+escx(m.p.nome)+'</b><br><small>'+escx(m.v.n||"Cor única")+' · '+tag+'</small></div><button class="add" type="button" data-scanadd="'+m.p.id+':'+m.i+'">COMPRAR</button></div>'}).join(""):""}
+ return '<div class="scm"><i style="background:'+m.bg+'"></i><div><b>'+escx(m.p.nome)+'</b><br><small>'+escx(m.v.n||"Cor única")+' · '+tag+(m.est?" · estimado":"")+'</small></div><button class="add" type="button" data-scanadd="'+m.p.id+':'+m.i+'">COMPRAR</button></div>'}).join(""):""}
 function scResult(rgb,pt){var cv=$("scc"),ctx=cv.getContext("2d");ctx.drawImage(SC.img,0,0,cv.width,cv.height);
  ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=4;ctx.beginPath();
  if(pt)ctx.arc(pt[0],pt[1],10,0,7);else ctx.ellipse(cv.width/2,cv.height/2,cv.width*.26,cv.height*.28,0,0,7);ctx.stroke();
- var inf=scInfo(rgb),bs=scMatch(inf.lab,"Base",0,5),cs=scMatch(inf.lab,"Corretivo",3,4);
+ var inf=scInfo(rgb),bs=scMatch(inf.lab,"base",0,5),cs=scMatch(inf.lab,"corretivo",3,4),ct=scMatch(inf.lab,"contorno",-8,3);
  $("scr").innerHTML='<div class="scr"><i style="background:rgb('+rgb.join(",")+')"></i><div><b>'+inf.prof+'</b><br><span class="note">Subtom '+inf.sub+'</span></div></div>'
-  +(bs.length||cs.length?scList("Bases que combinam",bs)+scList("Corretivos que combinam",cs):'<p class="note">Ainda não temos tons com cor cadastrada para comparar. Chame a Marie no WhatsApp que ela te ajuda a escolher.</p>')
+  +(bs.length||cs.length||ct.length?scList("Bases que combinam",bs)+scList("Corretivos que combinam",cs)+scList("Contornos que combinam",ct):'<p class="note">Ainda não temos tons com cor cadastrada para comparar. Chame a Marie no WhatsApp que ela te ajuda a escolher.</p>')
   +'<p class="note">É uma estimativa: a luz da foto muda a cor da pele. Se a cor acima não parecer com a sua, toque na sua bochecha na foto para ajustar.</p>'}
 function scShow(){var W=SC.w,H=SC.h;
  $("scb").innerHTML='<h3>Seu tom de pele</h3><canvas id="scc" width="'+W+'" height="'+H+'" aria-label="Sua foto. Toque na bochecha para escolher o ponto"></canvas><div id="scr"></div><div class="scs"><button class="btn alt" type="button" id="scagain">Usar outra foto</button></div>';
