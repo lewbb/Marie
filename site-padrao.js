@@ -16,7 +16,7 @@ const ICO_P={
 const ICO=n=>ICO_P[n]?`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO_P[n]}</svg>`:"";
 const SITE_DEF={
  avisos:["Envio em até 24h úteis","Pix e cartão","Retire na loja em Carambeí"],
- slides:[{img:"",titulo:"Maquiagem de *qualidade*.\nPreço que cabe no *bolso*.",texto:"Escolha seus favoritos e finalize pelo WhatsApp. Enviamos para todo o Brasil.",botao:"Ver produtos",link:"#loja"},{img:"",titulo:"Novidades da *semana*",texto:"Lançamentos fresquinhos na Marie Makeup.",botao:"Ver lançamentos",link:"#novidades"},{img:"",titulo:"Aproveite a *Liquida Marie*",texto:"Preços especiais por tempo limitado.",botao:"Ver promoções",link:"#promocoes"}],
+ slides:[{img:"",titulo:"Maquiagem de *qualidade*.\nPreço que cabe no *bolso*.",texto:"Escolha seus favoritos e finalize pelo WhatsApp. Enviamos para todo o Brasil.",botao:"Ver produtos",link:"#loja",overlay:"45",cor:"Texto escuro",pos:"Esquerda",fonte:"Elegante",tam:"Médio",alt:"Normal"},{img:"",titulo:"Novidades da *semana*",texto:"Lançamentos fresquinhos na Marie Makeup.",botao:"Ver lançamentos",link:"#novidades"},{img:"",titulo:"Aproveite a *Liquida Marie*",texto:"Preços especiais por tempo limitado.",botao:"Ver promoções",link:"#promocoes"}],
  perks:[{t:"Envio rápido",s:"em até 24h úteis"},{t:"Pix e cartão",s:"pague com segurança"},{t:"Retire na loja",s:"Rua do Bronze, Carambeí"},{t:"Troca sem custo",s:"se houver erro no envio"}],
  sobre:"A Marie Makeup nasceu há 8 meses em Carambeí, com **produtos de qualidade e preço acessível**. Atendimento próximo, comunicação clara e transparência em cada pedido.",
  tilesTitulo:"Compre por categoria",tiles:["","","","","",""],
@@ -31,3 +31,23 @@ const SITE_DEF={
 function siteMerge(d,o){if(Array.isArray(d))return d.map((x,i)=>siteMerge(x,o&&o[i]));if(d&&typeof d==="object"){const r={};for(const k in d)r[k]=siteMerge(d[k],o&&o[k]);return r}return o!=null&&o!==""?o:d}
 const siteEsc=x=>String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const siteFmt=x=>siteEsc(x).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+/* Aplica foto, véu, fonte, tamanho e posição ao banner principal (usado pelo site e pela prévia do painel). vw = largura da tela. */
+function siteHeroApply(el,h,vw){
+ const L=h.cor!=="Texto claro",ov=Math.max(0,Math.min(90,+h.overlay||0))/100,b=L?"255,255,255":"0,0,0";
+ el.style.backgroundImage=h.img?`linear-gradient(rgba(${b},${ov}),rgba(${b},${ov})),url('${String(h.img).replace(/['"()\s]/g,encodeURIComponent)}')`:"";
+ el.style.backgroundSize="cover";el.style.backgroundPosition="center";
+ const w=el.querySelector(".wrap"),t=w.firstElementChild,h1=el.querySelector("h1"),p=el.querySelector("p"),hl=el.querySelector(".hl");
+ const al={"Esquerda":"left","Centro":"center","Direita":"right"}[h.pos]||"left";
+ const ff={"Elegante":"var(--serif)","Moderna":"var(--sans)","Clássica":'Georgia,"Times New Roman",serif'}[h.fonte]||"var(--serif)";
+ const k={"Pequeno":.8,"Médio":1,"Grande":1.25}[h.tam]||1;
+ const mh={"Normal":0,"Alto":420,"Muito alto":560}[h.alt]||0;
+ el.style.minHeight=mh?mh+"px":"";el.style.display=mh?"flex":"";el.style.alignItems=mh?"center":"";
+ w.style.width=mh?"100%":"";
+ w.style.gridTemplateColumns=(al==="left"&&vw>900)?"":"1fr";
+ if(hl)hl.style.display=(al==="left"&&!h.img&&vw>900)?"":"none";
+ t.style.textAlign=al;t.style.color=L?"":"#fff";t.style.textShadow=L?"":"0 1px 12px rgba(0,0,0,.35)";
+ t.style.maxWidth=al==="left"?"":"720px";t.style.margin=al==="center"?"0 auto":al==="right"?"0 0 0 auto":"";
+ p.style.marginLeft=al==="left"?"":"auto";p.style.marginRight=al==="center"?"auto":"";
+ h1.style.fontFamily=ff;h1.style.lineHeight="1.05";
+ h1.style.fontSize=Math.round(Math.max(36,Math.min(62,vw*.06))*k)+"px";
+}

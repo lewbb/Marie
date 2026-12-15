@@ -540,7 +540,7 @@ function carregar(){
   var S=siteMerge(SITE_DEF,c.site),h=S.slides[0];
   $("top").textContent=S.avisos.join(" · ");
   $("hh").innerHTML=siteFmt(h.titulo);$("hp").textContent=h.texto;$("hb").textContent=h.botao;if(/^#/.test(h.link))$("hb").setAttribute("href",h.link);
-  if(h.img){var hs=document.querySelector(".hero");hs.style.backgroundImage="linear-gradient(90deg,rgba(255,255,255,.88),rgba(255,255,255,.55) 55%,rgba(255,255,255,.08)),url('"+String(h.img).replace(/['"()\s]/g,encodeURIComponent)+"')";hs.style.backgroundSize="cover";hs.style.backgroundPosition="center"}
+  siteHeroApply(document.querySelector(".hero"),h,innerWidth);
   $("trust").innerHTML=S.perks.map(function(x){return "<div><b>"+siteEsc(x.t)+"</b>"+siteEsc(x.s)+"</div>"}).join("");
   $("sp").innerHTML=siteFmt(S.sobre)}).catch(function(){});
 }

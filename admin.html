@@ -81,6 +81,14 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:6px 4px
 .rvc textarea{min-height:60px}
 .stars{color:#f5a623;letter-spacing:1px}
 .si{display:flex;gap:12px;align-items:center;margin-top:6px}.si img{width:74px;height:98px;object-fit:cover;border-radius:10px;border:2px solid var(--line);flex:none}.si.w img{width:160px;height:70px}.si .ac2{display:flex;gap:6px;flex-wrap:wrap}
+#pvw{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff}
+.pvcard{position:sticky;top:0;z-index:6;background:#fff8fb;padding:8px 0 10px}.pvtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.pvtop span{display:flex;gap:6px}
+#pv{transform-origin:top left;--brand:#f3b1cd;--brand-d:#bd4a80;--soft:#fdf0f6;--ink:#3d1f31;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Poppins",system-ui,sans-serif;color:var(--ink);font-family:var(--sans);text-align:left}
+#pv .hero{background:linear-gradient(120deg,var(--soft),var(--brand));padding:56px 0}
+#pv .wrap{display:grid;grid-template-columns:1.3fr .7fr;gap:32px;align-items:center;max-width:1180px;margin:0 auto;padding:0 20px;box-sizing:border-box}
+#pv h1{font-weight:700;margin:0 0 14px}#pv p{font-size:17px;max-width:46ch;margin:0 0 24px}
+#pv .btn{display:inline-block;border-radius:999px;background:var(--brand-d);color:#fff;padding:13px 28px;font:600 14px var(--sans);margin:0 8px 0 0;border:0}#pv .btn.alt{background:#fff;color:var(--brand-d);border:1px solid var(--brand-d)}
+#pv.m .hero{padding:32px 0}
 .savebar{position:sticky;bottom:0;background:#fff8fb;padding:12px 0;margin-top:14px}
 code{display:block;background:var(--baby2);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:.82rem;word-break:break-all}
 /* ===== Visual do painel ===== */
@@ -456,7 +464,7 @@ const spset=(o,p,v)=>{const k=p.split("."),l=k.pop();k.reduce((x,y)=>x[y],o)[l]=
 const fd=(p,l,t,o)=>({p,l,t,o});
 const SS=[
  ["Avisos do topo",[0,1,2].map(i=>fd("avisos."+i,"Aviso "+(i+1)))],
- ...[0,1,2].map(i=>["Banner principal "+(i+1),[fd(`slides.${i}.img`,"Foto de fundo (horizontal, 1600×700 px)","img"),fd(`slides.${i}.titulo`,"Título (use *palavra* para negrito)","area"),fd(`slides.${i}.texto`,"Texto","area"),fd(`slides.${i}.botao`,"Texto do botão"),fd(`slides.${i}.link`,"Link do botão (#loja, #novidades ou #promocoes)")]]),
+ ...[0,1,2].map(i=>["Banner principal "+(i+1)+(i?" (ainda não aparece no site)":""),[fd(`slides.${i}.img`,"Foto de fundo (horizontal, 1600×700 px)","img"),fd(`slides.${i}.titulo`,"Título (use *palavra* para negrito)","area"),fd(`slides.${i}.texto`,"Texto","area"),fd(`slides.${i}.botao`,"Texto do botão"),fd(`slides.${i}.link`,"Link do botão (#loja, #novidades ou #promocoes)")].concat(i?[]:[fd("slides.0.overlay","Véu sobre a foto (0 = foto original, mais = texto mais legível)","rng"),fd("slides.0.cor","Cor do texto","sel",["Texto escuro","Texto claro"]),fd("slides.0.pos","Posição do texto","sel",["Esquerda","Centro","Direita"]),fd("slides.0.fonte","Letra do título","sel",["Elegante","Moderna","Clássica"]),fd("slides.0.tam","Tamanho do texto","sel",["Pequeno","Médio","Grande"]),fd("slides.0.alt","Altura do banner","sel",["Normal","Alto","Muito alto"])])]),
  ["Vantagens (faixa abaixo do banner)",[0,1,2,3].flatMap(i=>[fd(`perks.${i}.t`,"Título "+(i+1)),fd(`perks.${i}.s`,"Descrição "+(i+1))])],
  ["Quem somos",[fd("sobre","Texto (use **palavra** para negrito)","area")]],
  ["Categorias",[fd("tilesTitulo","Título da seção")]],
@@ -471,15 +479,32 @@ let imgN=0;
 function fieldHTML(S,f){
   const v=gp(S,f.p)??"";
   if(f.t==="img")return `<label>${esc(f.l)}</label><div class="si${/^(slides|colecoes)/.test(f.p)?" w":""}"><img src="${esc(v||(/^(slides|colecoes)/.test(f.p)?sitePHW(imgN++,"teste"):sitePH(imgN++,"teste")))}" alt=""><div class="ac2"><label class="btn alt sm" style="margin:0;cursor:pointer">Trocar foto<input type="file" accept="image/*" data-spup="${f.p}" hidden></label><button class="btn alt sm" data-a="sclr" data-id="${f.p}">Usar foto de teste</button></div><input type="hidden" data-sp="${f.p}" value="${esc(v)}"></div>`;
+  if(f.t==="rng")return `<label>${esc(f.l)} <b>${esc(v)}%</b><input type="range" min="0" max="90" step="5" data-sp="${f.p}" value="${esc(v)}" style="width:100%"></label>`;
   if(f.t==="sel")return `<label>${esc(f.l)}<select data-sp="${f.p}">${(f.o||[...CATS,"Novidades","Promoções"]).map(o=>`<option ${o===v?"selected":""}>${o}</option>`).join("")}</select></label>`;
   return `<label>${esc(f.l)}${f.t==="area"?`<textarea data-sp="${f.p}">${esc(v)}</textarea>`:`<input data-sp="${f.p}" value="${esc(v)}">`}</label>`;
 }
+let pvM="d";
+function updPv(){
+  const box=document.getElementById("pv");if(!box)return;
+  const o=JSON.parse(JSON.stringify(siteMerge(SITE_DEF,CF.site||null)));
+  document.querySelectorAll("#view [data-sp]").forEach(i=>spset(o,i.dataset.sp,i.value.trim()));
+  const h=o.slides[0],W=pvM==="m"?390:1000;
+  box.className=pvM==="m"?"m":"";box.style.width=W+"px";box.style.transform="";
+  box.innerHTML=`<section class="hero"><div class="wrap"><div><h1>${siteFmt(h.titulo)}</h1><p>${siteEsc(h.texto)}</p><div class="hbtns"><span class="btn">${siteEsc(h.botao)}</span><span class="btn alt">Descobrir meu tom</span></div></div></div></section>`;
+  siteHeroApply(box.firstChild,h,W);
+  const wp=box.parentNode,k=Math.min(1,wp.clientWidth/W);
+  box.style.transform=`scale(${k})`;wp.style.height=Math.ceil(box.offsetHeight*k)+"px";
+  document.querySelectorAll("[data-a=pvm]").forEach(b=>b.style.fontWeight=b.dataset.id===pvM?"700":"400");
+}
+document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.sp!==undefined)updPv()});
+window.addEventListener("resize",()=>updPv());
 function vSite(){
   const S=siteMerge(SITE_DEF,CF.site||null);imgN=0;
   $("#view").innerHTML=("site" in CF?"":`<div class="card" style="border-color:var(--bad)"><b>Falta um passo no Supabase</b><p class="sub">Para salvar os textos e as fotos do site, rode uma vez este comando em SQL Editor:</p><code>alter table configuracoes add column if not exists site jsonb;</code></div>`)+
   `<p class="sub" style="margin-top:8px">Aqui você troca os textos e as fotos da página inicial. Enquanto não houver foto, o site mostra uma imagem de teste. Campo de texto vazio volta ao texto padrão.</p>`+
+  `<div class="pvcard"><div class="pvtop"><b>Prévia do início do site</b><span><button class="btn alt sm" data-a="pvm" data-id="m">Celular</button><button class="btn alt sm" data-a="pvm" data-id="d">Computador</button></span></div><div id="pvw"><div id="pv"></div></div><p class="sub" style="margin:4px 0 0">Prévia aproximada. Mexa nos campos do Banner principal 1 abaixo e veja mudar na hora.</p></div>`+
   SS.map(([t,fs])=>`<h2>${esc(t)}</h2><div class="card">${fs.map(f=>fieldHTML(S,f)).join("")}</div>`).join("")+
-  `<div class="savebar"><button class="btn" style="width:100%" data-a="ssave">Salvar e publicar no site</button></div>`;
+  `<div class="savebar"><button class="btn" style="width:100%" data-a="ssave">Salvar e publicar no site</button></div>`;updPv();
 }
 async function ssave(){
   const o=JSON.parse(JSON.stringify(siteMerge(SITE_DEF,CF.site||null)));
@@ -493,7 +518,7 @@ document.addEventListener("change",async e=>{
   try{const b=await shrink(i.files[0]),n="site-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)+".jpg";
     const r=await fetch(`${SB_URL}/storage/v1/object/produtos/${n}`,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+await token(),"Content-Type":"image/jpeg"},body:b});
     if(!r.ok)throw new Error("Não foi possível enviar a foto.");
-    const u=`${SB_URL}/storage/v1/object/public/produtos/${n}`,w=i.closest(".si");w.querySelector("img").src=u;w.querySelector("[data-sp]").value=u;toast("Foto enviada. Toque em Salvar para publicar.")}
+    const u=`${SB_URL}/storage/v1/object/public/produtos/${n}`,w=i.closest(".si");w.querySelector("img").src=u;w.querySelector("[data-sp]").value=u;updPv();toast("Foto enviada. Toque em Salvar para publicar.")}
   catch(x){toast(x.message)}
 });
 /* ---------- janela ---------- */
@@ -713,8 +738,8 @@ document.addEventListener("click",e=>{
   else if(a==="fill")fillTons();
   else if(a==="addc"){sync();E.cores.push({nome:"",hex:"#f3b1cd",est:{}});drawEd()}
   else if(a==="salvar")salvar();
-  else if(a==="ssave")ssave();
-  else if(a==="sclr"){const w=b.closest(".si");w.querySelector("[data-sp]").value="";w.querySelector("img").src=w.classList.contains("w")?sitePHW(0,"teste"):sitePH(0,"teste");toast("Foto de teste. Toque em Salvar.")}
+  else if(a==="ssave")ssave();else if(a==="pvm"){pvM=id;updPv()}
+  else if(a==="sclr"){const w=b.closest(".si");w.querySelector("[data-sp]").value="";w.querySelector("img").src=w.classList.contains("w")?sitePHW(0,"teste"):sitePH(0,"teste");updPv();toast("Foto de teste. Toque em Salvar.")}
   else if(a==="scfg")scfg();else if(a==="scid")scid(+id);else if(a==="dcid")dcid(+id);else if(a==="ncid")ncid();else if(a==="senha")senha();
   else if(a==="sfr")sfr(+id);else if(a==="dfr")dfr(+id);else if(a==="nfr")nfr();
   else if(a==="npd")npd();else if(a==="imp")impOpen();else if(a==="impgo")impGo();else if(a==="npi"){npRead();NP.itens.push({v:"",q:"1"});npDraw()}else if(a==="npsave")npsave();else if(a==="dped")dped(id);else if(a==="dtodos")dtodos();
